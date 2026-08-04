@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniMatch — Find Your Right College</title>
+<meta name="description" content="AI-powered admission platform for Maharashtra MHT CET students. Predict your college chances instantly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          primary: '#2F4F4F',
+          teal: '#5F9EA0',
+          bg: '#F5FFFA',
+          accent: '#F4B400',
+          ink: '#1F2937',
+          mist: '#F3F4F6',
+        },
+        fontFamily: {
+          sans: ['Poppins','sans-serif'],
+          display: ['Fraunces','serif'],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  * { scroll-behavior: smooth; }
+  body { font-family: 'Poppins', sans-serif; background: #F5FFFA; color: #1F2937; }
+  .font-display { font-family: 'Fraunces', serif; }
+
+  /* Reduced motion respect */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+
+  :focus-visible { outline: 3px solid #F4B400; outline-offset: 3px; border-radius: 4px; }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+  .dark .glass {
+    background: rgba(20,30,30,0.55);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .08s; }
+  .reveal-delay-2 { transition-delay: .16s; }
+  .reveal-delay-3 { transition-delay: .24s; }
+  .reveal-delay-4 { transition-delay: .32s; }
+
+  /* Card lift */
+  .lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
+  .lift:hover { transform: translateY(-8px); box-shadow: 0 24px 48px -12px rgba(47,79,79,0.25); }
+
+  /* Magnetic button */
+  .btn-primary {
+    background: linear-gradient(135deg, #2F4F4F 0%, #3F6363 100%);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, background .25s ease;
+    box-shadow: 0 8px 24px -8px rgba(47,79,79,0.5);
+  }
+  .btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 32px -8px rgba(47,79,79,0.55); }
+  .btn-accent {
+    background: linear-gradient(135deg, #F4B400 0%, #ffcb3d 100%);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
+    box-shadow: 0 8px 24px -8px rgba(244,180,0,0.45);
+  }
+  .btn-accent:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 32px -8px rgba(244,180,0,0.5); }
+
+  /* Ripple */
+  .ripple { position: relative; overflow: hidden; }
+  .ripple span.rip {
+    position: absolute; border-radius: 50%; transform: scale(0);
+    animation: rip-anim .6s linear; background: rgba(255,255,255,0.55); pointer-events:none;
+  }
+  @keyframes rip-anim { to { transform: scale(3); opacity: 0; } }
+
+  /* Loading skeleton */
+  .skeleton { background: linear-gradient(90deg, #eef1ee 25%, #f6f8f6 37%, #eef1ee 63%); background-size: 400% 100%; animation: sk 1.4s ease infinite; }
+  @keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+  /* Gradient text */
+  .grad-text { background: linear-gradient(120deg, #2F4F4F, #5F9EA0 55%, #F4B400); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Chance ring */
+  .ring-wrap { position: relative; width: 64px; height: 64px; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { stroke: #E5EAE5; }
+  .ring-fg { stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.16,1,.3,1), stroke .4s ease; }
+
+  /* Marquee */
+  .marquee-track { animation: marquee 28s linear infinite; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+
+  /* Blob float */
+  @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(20px,-30px) scale(1.05); } }
+  @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-25px,25px) scale(0.95); } }
+  .blob1 { animation: float1 9s ease-in-out infinite; }
+  .blob2 { animation: float2 11s ease-in-out infinite; }
+
+  /* Sticky nav shrink */
+  #navbar { transition: box-shadow .3s ease, padding .3s ease, background .3s ease; }
+  #navbar.scrolled { box-shadow: 0 4px 24px -8px rgba(47,79,79,0.15); }
+
+  /* Category pill colors */
+  .pill-dream { background: #FEE9E1; color: #C2410C; }
+  .pill-moderate { background: #FEF3C7; color: #92400E; }
+  .pill-safe { background: #DCFCE7; color: #15803D; }
+  .dark .pill-dream { background: rgba(194,65,12,0.2); color: #FDBA74; }
+  .dark .pill-moderate { background: rgba(146,64,14,0.2); color: #FCD34D; }
+  .dark .pill-safe { background: rgba(21,128,61,0.2); color: #86EFAC; }
+
+  /* Slider styling */
+  input[type=range] { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #5F9EA0, #F4B400); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #2F4F4F; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; transition: transform .2s ease; }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #2F4F4F; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #F3F4F6; }
+  ::-webkit-scrollbar-thumb { background: #5F9EA0; border-radius: 999px; }
+
+  .card-swap { transition: all .6s cubic-bezier(.16,1,.3,1); }
+
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .chev { transform: rotate(180deg); }
+  .chev { transition: transform .3s ease; }
+
+  .city-btn{
+    padding:10px 20px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:600;
+    transition:.3s ease;
+    background:#ffffff;
+    border:1px solid rgba(0,0,0,.08);
+    color:#111827;
+}
+
+.dark .city-btn{
+    background:rgba(255,255,255,.05);
+    color:#fff;
+    border-color:rgba(255,255,255,.1);
+}
+
+.city-btn:hover,
+.city-btn.active{
+    background:#14b8a6;
+    color:#fff;
+    border-color:#14b8a6;
+}
+
+/* ---------- Premium / Auth / Admin additions ---------- */
+.premium-badge {
+  background: linear-gradient(120deg,#F4B400,#ffcb3d);
+  color: #2F4F4F;
+  font-weight: 700;
+  box-shadow: 0 4px 14px -4px rgba(244,180,0,.6);
+}
+.trial-badge {
+  background: rgba(95,158,160,.15);
+  color: #2F4F4F;
+}
+.dark .trial-badge { background: rgba(95,158,160,.2); color:#B7E4E6; }
+
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(15,23,23,.6);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal-pop { animation: modalPop .35s cubic-bezier(.16,1,.3,1); }
+@keyframes modalPop { from { opacity:0; transform: scale(.92) translateY(12px); } to { opacity:1; transform: scale(1) translateY(0); } }
+
+.benefit-row { display:flex; align-items:flex-start; gap:.6rem; }
+.benefit-row i { color:#15803D; margin-top:3px; }
+
+.phonepe-logo {
+  background: linear-gradient(135deg,#5f259f,#7b3fe4);
+  color:#fff; font-weight:800; letter-spacing:.02em;
+}
+
+#toastStack { position: fixed; top: 88px; right: 16px; z-index: 90; display:flex; flex-direction:column; gap:10px; max-width: 340px; }
+.toast {
+  display:flex; align-items:center; gap:10px;
+  padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+  color:#fff; box-shadow: 0 12px 28px -8px rgba(0,0,0,.35);
+  animation: toastIn .35s cubic-bezier(.16,1,.3,1);
+}
+@keyframes toastIn { from { opacity:0; transform: translateX(30px); } to { opacity:1; transform: translateX(0); } }
+.toast.success { background: linear-gradient(120deg,#15803D,#1ea955); }
+.toast.error { background: linear-gradient(120deg,#C2410C,#e0561a); }
+.toast.info { background: linear-gradient(120deg,#2F4F4F,#3F6363); }
+
+.spinner { width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.admin-table th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color: rgba(31,41,55,.5); padding: 10px 12px; }
+.dark .admin-table th { color: rgba(255,255,255,.5); }
+.admin-table td { padding: 10px 12px; font-size: 13.5px; vertical-align: middle; }
+.admin-table tr { border-top: 1px solid rgba(0,0,0,.06); }
+.dark .admin-table tr { border-top: 1px solid rgba(255,255,255,.08); }
+.status-chip { font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; display:inline-block; }
+.status-pending { background:#FEF3C7; color:#92400E; }
+.status-approved { background:#DCFCE7; color:#15803D; }
+.status-rejected { background:#FEE2E2; color:#B91C1C; }
+.dark .status-pending { background:rgba(146,64,14,.25); color:#FCD34D; }
+.dark .status-approved { background:rgba(21,128,61,.25); color:#86EFAC; }
+.dark .status-rejected { background:rgba(185,28,28,.25); color:#FCA5A5; }
+
+.field-error { color:#C2410C; font-size:11.5px; margin-top:4px; display:none; }
+.input-invalid { border-color:#C2410C !important; }
+</style>
+</head>
+<body class="bg-bg dark:bg-[#0e1615] text-ink dark:text-[#E8EEEC] antialiased">
+
+<!-- ================= NAVBAR ================= -->
+<nav id="navbar" class="fixed top-0 inset-x-0 z-50 glass">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-4 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2 group">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-teal flex items-center justify-center shadow-lg shadow-primary/30 group-hover:rotate-6 transition-transform duration-300">
+        <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+      </div>
+      <span class="font-display font-semibold text-xl tracking-tight">UniMatch</span>
+    </a>
+
+    <div class="hidden lg:flex items-center gap-7 text-sm font-medium text-ink/80 dark:text-white/80">
+      <a href="#predictor" class="hover:text-primary dark:hover:text-accent transition-colors">Predictor</a>
+      <a href="#colleges" class="hover:text-primary dark:hover:text-accent transition-colors">Colleges</a>
+      <a href="#compare" class="hover:text-primary dark:hover:text-accent transition-colors">Compare</a>
+      <a href="#cap-guide" class="hover:text-primary dark:hover:text-accent transition-colors">CAP Guide</a>
+      <a href="#reviews" class="hover:text-primary dark:hover:text-accent transition-colors">Reviews</a>
+      <a href="#faq" class="hover:text-primary dark:hover:text-accent transition-colors">FAQ</a>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button id="darkToggle" aria-label="Toggle dark mode" class="w-10 h-10 rounded-full flex items-center justify-center border border-ink/10 dark:border-white/15 hover:bg-mist dark:hover:bg-white/10 transition-colors">
+        <i class="fa-solid fa-moon dark:hidden"></i>
+        <i class="fa-solid fa-sun hidden dark:block text-accent"></i>
+      </button>
+
+      <!-- Dynamic auth area: swapped between guest buttons and account menu by renderAuthUI() -->
+      <div id="authArea" class="flex items-center gap-3"></div>
+
+      <button id="hamburger" class="lg:hidden w-10 h-10 flex items-center justify-center" aria-label="Menu">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </div>
+  </div>
+  <!-- mobile menu -->
+  <div id="mobileMenu" class="lg:hidden hidden flex-col gap-1 px-5 pb-4 text-sm font-medium">
+    <a href="#predictor" class="block py-2.5">Predictor</a>
+    <a href="#colleges" class="block py-2.5">Colleges</a>
+    <a href="#compare" class="block py-2.5">Compare</a>
+    <a href="#cap-guide" class="block py-2.5">CAP Guide</a>
+    <a href="#reviews" class="block py-2.5">Reviews</a>
+    <a href="#faq" class="block py-2.5">FAQ</a>
+    <div id="mobileAuthArea" class="pt-3 mt-2 border-t border-ink/10 dark:border-white/10 flex flex-col gap-2"></div>
+  </div>
+</nav>
+
+<!-- Toast notifications -->
+<div id="toastStack" aria-live="polite"></div>
+
+<!-- ================= HERO ================= -->
+<header id="top" class="relative pt-40 pb-24 px-5 md:px-8 overflow-hidden">
+  <div class="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-teal/20 blur-3xl blob1 pointer-events-none"></div>
+  <div class="absolute top-40 -left-24 w-80 h-80 rounded-full bg-accent/20 blur-3xl blob2 pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto relative">
+    <div class="max-w-3xl">
+      <div class="reveal in inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-semibold text-primary dark:text-teal mb-6">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+        </span>
+        Live for MHT CET 2026 admissions
+      </div>
+
+      <h1 class="reveal in reveal-delay-1 font-display font-semibold leading-[1.05] text-5xl md:text-[64px] tracking-tight">
+        Find your perfect <span class="grad-text">engineering college</span> with AI
+      </h1>
+
+      <p class="reveal in reveal-delay-2 mt-6 text-lg md:text-xl text-ink/70 dark:text-white/70 max-w-xl">
+        Helping Maharashtra MHT CET students make smarter admission decisions — using your percentile, category and 10 years of CAP cutoff data.
+      </p>
+
+      <div class="reveal in reveal-delay-3 mt-9 flex flex-wrap gap-4">
+        <a href="#predictor" class="ripple btn-primary text-white font-semibold px-7 py-4 rounded-full text-lg inline-flex items-center gap-2">
+          Predict My College <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+        <a href="#colleges" class="ripple font-semibold px-7 py-4 rounded-full text-lg border-2 border-primary/20 dark:border-white/20 hover:border-primary/40 dark:hover:border-white/40 transition-colors inline-flex items-center gap-2">
+          Explore Colleges
+        </a>
+      </div>
+    </div>
+
+    <!-- animated stats -->
+    <div class="reveal in reveal-delay-4 mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      <div class="glass rounded-2xl p-5 text-center lift">
+        <div class="font-display font-semibold text-3xl md:text-4xl text-primary dark:text-teal"><span data-count="1000" data-suffix="+">0</span></div>
+        <div class="text-xs md:text-sm text-ink/60 dark:text-white/60 mt-1">Colleges</div>
+      </div>
+      <div class="glass rounded-2xl p-5 text-center lift">
+        <div class="font-display font-semibold text-3xl md:text-4xl text-primary dark:text-teal"><span data-count="10">0</span> Yrs</div>
+        <div class="text-xs md:text-sm text-ink/60 dark:text-white/60 mt-1">Cutoff Data</div>
+      </div>
+      <div class="glass rounded-2xl p-5 text-center lift">
+        <div class="font-display font-semibold text-3xl md:text-4xl text-primary dark:text-teal"><span data-count="50000" data-suffix="+">0</span></div>
+        <div class="text-xs md:text-sm text-ink/60 dark:text-white/60 mt-1">Students</div>
+      </div>
+      <div class="glass rounded-2xl p-5 text-center lift">
+        <div class="font-display font-semibold text-3xl md:text-4xl text-primary dark:text-teal"><span data-count="100" data-suffix="%">0</span></div>
+        <div class="text-xs md:text-sm text-ink/60 dark:text-white/60 mt-1">Free to Use</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= INTERACTIVE PREDICTOR (signature) ================= -->
+<section id="predictor" class="px-5 md:px-8 py-20 md:py-28">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal max-w-2xl mx-auto text-center mb-14">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">
+        The core idea
+      </span>
+
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3 leading-tight">
+        Move the slider. Watch your chances shift.
+      </h2>
+
+      <p class="text-ink/60 dark:text-white/60 mt-4">
+        This is exactly what UniMatch does with your real profile — instantly,
+        against ten years of CAP cutoff data.
+      </p>
+    </div>
+
+    <div class="reveal grid lg:grid-cols-5 gap-8 items-start">
+
+      <!-- Predictor -->
+      <div class="lg:col-span-2 glass rounded-3xl p-7 md:p-8 lift">
+
+        <div class="flex items-center justify-between mb-2">
+          <label for="percentile" class="font-semibold text-sm">
+            Your MHT CET Percentile
+          </label>
+          <span id="percentileVal"
+            class="font-display font-semibold text-2xl text-primary dark:text-teal">
+            92.5
+          </span>
+        </div>
+
+        <input
+          id="percentile"
+          type="range"
+          min="40"
+          max="99.9"
+          step="0.1"
+          value="92.5"
+          class="w-full"
+        >
+
+        <div class="flex justify-between text-xs text-ink/40 dark:text-white/40 mt-1 mb-6">
+          <span>40</span>
+          <span>99.9</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-6">
+
+          <div>
+            <label class="text-xs font-semibold text-ink/60 dark:text-white/60 block mb-1.5">
+              Category
+            </label>
+
+            <select id="category"
+              class="w-full rounded-xl border border-ink/10 dark:border-white/15 bg-white/70 dark:bg-white/5 px-3 py-2.5">
+              <option>Open</option>
+              <option>OBC</option>
+              <option>SC</option>
+              <option>ST</option>
+              <option>EWS</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-ink/60 dark:text-white/60 block mb-1.5">
+              Branch
+            </label>
+
+            <select id="branch"
+              class="w-full rounded-xl border border-ink/10 dark:border-white/15 bg-white/70 dark:bg-white/5 px-3 py-2.5">
+              <option>Computer Engineering</option>
+              <option>IT</option>
+              <option>Mechanical</option>
+              <option>E&TC</option>
+              <option>Civil</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Free-predictions status badge (populated by JS) -->
+        <div id="trialBadge" class="hidden text-xs font-semibold px-3 py-2 rounded-full trial-badge text-center mb-3"></div>
+
+        <!-- Predict My College Button (gated) -->
+        <button
+          id="predictButton"
+          type="button"
+          class="ripple w-full bg-primary hover:bg-primary/90 text-white rounded-xl py-3 font-semibold transition relative overflow-hidden">
+          Predict My College
+        </button>
+
+        <div class="rounded-2xl bg-primary/5 dark:bg-white/5 p-4 flex items-start gap-3 mt-6">
+          <i class="fa-solid fa-wand-magic-sparkles text-accent mt-0.5"></i>
+          <p class="text-xs text-ink/60 dark:text-white/60">
+            Register free and get 4 full prediction reports — Dream, Target &amp; Safe colleges with cutoff analysis.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Results -->
+      <div id="predictorResults" class="lg:col-span-3 grid sm:grid-cols-2 gap-4">
+        <!-- JS Results -->
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Registration Modal -->
+<div id="registerModal"
+     class="modal-overlay">
+
+    <div class="modal-pop w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-700">
+            <div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+                    Create your account
+                </h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Get 4 free college predictions instantly
+                </p>
+            </div>
+
+            <button id="closeRegister" type="button"
+                class="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition shrink-0">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form id="registerForm" class="p-6 space-y-4" novalidate autocomplete="off">
+
+            <!-- Full Name -->
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Full Name</label>
+                <input type="text" name="name" placeholder="Enter your full name" required minlength="2" maxlength="80"
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <p class="field-error" data-error-for="name"></p>
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" required maxlength="120"
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <p class="field-error" data-error-for="email"></p>
+            </div>
+
+            <!-- Phone -->
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Mobile Number</label>
+                <input type="tel" name="phone" placeholder="10-digit mobile number" required maxlength="10" inputmode="numeric"
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <p class="field-error" data-error-for="phone"></p>
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Password</label>
+                <div class="relative">
+                  <input type="password" name="password" placeholder="Min. 8 characters, 1 letter & 1 number" required minlength="8" maxlength="72"
+                      class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                  <button type="button" data-toggle-pw class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary"><i class="fa-solid fa-eye text-sm"></i></button>
+                </div>
+                <p class="field-error" data-error-for="password"></p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Confirm Password</label>
+                <input type="password" name="confirmPassword" placeholder="Re-enter your password" required maxlength="72"
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <p class="field-error" data-error-for="confirmPassword"></p>
+            </div>
+
+            <!-- Referral Code -->
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Referral Code <span class="text-gray-400 font-normal">(optional)</span></label>
+                <input type="text" name="referral" placeholder="Enter referral code" maxlength="20"
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            </div>
+
+            <!-- Terms -->
+            <label class="flex items-start gap-2.5 text-xs text-gray-600 dark:text-gray-400 cursor-pointer">
+                <input type="checkbox" name="terms" required class="mt-0.5 rounded border-gray-300 text-primary focus:ring-primary">
+                <span>I agree to UniMatch's <a href="#" class="text-primary hover:underline">Terms &amp; Conditions</a> and <a href="#" class="text-primary hover:underline">Privacy Policy</a>.</span>
+            </label>
+            <p class="field-error" data-error-for="terms"></p>
+
+            <!-- Submit -->
+            <button type="submit" id="registerSubmitBtn"
+                class="w-full bg-primary hover:bg-primary/90 text-white rounded-lg py-3 font-semibold transition duration-200 flex items-center justify-center gap-2">
+                <span id="registerBtnLabel">Create Account &amp; Get 4 Free Predictions</span>
+            </button>
+
+            <p class="text-xs text-center text-gray-500 dark:text-gray-400">
+                Already have an account?
+                <button type="button" id="switchToLogin" class="text-primary font-semibold hover:underline">Log in</button>
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal-overlay">
+    <div class="modal-pop w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-700">
+            <div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Welcome back</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Log in to continue your predictions</p>
+            </div>
+            <button id="closeLogin" type="button" class="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form id="loginForm" class="p-6 space-y-4" novalidate autocomplete="off">
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" required
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <p class="field-error" data-error-for="loginEmail"></p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required
+                    class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <p class="field-error" data-error-for="loginPassword"></p>
+            </div>
+            <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white rounded-lg py-3 font-semibold transition duration-200">Log In</button>
+            <p class="text-xs text-center text-gray-500 dark:text-gray-400">
+                New to UniMatch?
+                <button type="button" id="switchToRegister" class="text-primary font-semibold hover:underline">Create an account</button>
+            </p>
+        </form>
+    </div>
+</div>
+
+<!-- ================= PREMIUM MEMBERSHIP POPUP ================= -->
+<div id="premiumModal" class="modal-overlay">
+  <div class="modal-pop w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto relative">
+    <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-accent/25 blur-3xl pointer-events-none"></div>
+    <button id="closePremium" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition z-10"><i class="fa-solid fa-xmark text-lg"></i></button>
+
+    <div class="p-7 md:p-8 relative">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-primary flex items-center justify-center text-2xl mb-4 shadow-lg shadow-accent/30">🎓</div>
+      <h3 class="font-display font-semibold text-2xl md:text-[26px] mb-2">Unlock Full College Prediction</h3>
+      <p class="text-sm text-ink/60 dark:text-white/60 mb-6">
+        You've used all your free predictions. Upgrade to <span class="font-semibold text-primary dark:text-teal">UniMatch Premium</span> for a one-time payment of <span class="font-semibold text-accent">₹29</span> and enjoy unlimited access — forever.
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-3 mb-7 text-sm">
+        <div class="benefit-row"><i class="fa-solid fa-circle-check"></i><span>Unlimited College Predictions</span></div>
+        <div class="benefit-row"><i class="fa-solid fa-circle-check"></i><span>AI Smart College Recommendation</span></div>
+        <div class="benefit-row"><i class="fa-solid fa-circle-check"></i><span>Dream, Target &amp; Safe College List</span></div>
+        <div class="benefit-row"><i class="fa-solid fa-circle-check"></i><span>Complete CAP Cutoff Analysis</span></div>
+        <div class="benefit-row"><i class="fa-solid fa-circle-check"></i><span>Personalized College Matching</span></div>
+        <div class="benefit-row"><i class="fa-solid fa-circle-check"></i><span>Future Premium Features &amp; Faster Results</span></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="payNowBtn" class="ripple flex-1 btn-accent text-primary font-semibold py-3.5 rounded-xl relative overflow-hidden">Pay ₹29</button>
+        <button id="maybeLaterBtn" type="button" class="flex-1 border border-ink/15 dark:border-white/15 hover:bg-mist dark:hover:bg-white/5 font-semibold py-3.5 rounded-xl transition-colors">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PHONEPE PAYMENT MODAL ================= -->
+
+<div id="paymentModal" class="modal-overlay">
+  <div class="modal-pop w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-700">
+      <div class="flex items-center gap-3">
+        <div class="phonepe-logo w-10 h-10 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-bolt"></i></div>
+        <div>
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">PhonePe Payment</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Scan &amp; pay to activate Premium</p>
+        </div>
+      </div>
+      <button id="closePayment" type="button" class="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <div class="p-6 space-y-5">
+      <div class="text-center">
+  <div class="inline-block p-3 bg-white rounded-2xl shadow-inner border border-gray-100">
+    <div id="qrCodeBox"></div>
+  </div>
+  <p class="text-xs text-gray-400 mt-2">Scan with any UPI app — PhonePe, GPay, Paytm</p>
+</div>
+
+      <div class="rounded-xl bg-mist dark:bg-white/5 p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wide text-gray-400 font-semibold">UPI ID</p>
+          <p id="upiIdText" class="font-mono text-sm font-semibold truncate">9021479270@ybl</p>
+        </div>
+        <button id="copyUpiBtn" type="button" class="shrink-0 text-xs font-semibold px-3 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 transition">
+          <i class="fa-regular fa-copy mr-1"></i>Copy
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between rounded-xl border border-ink/10 dark:border-white/10 p-4">
+        <span class="text-sm font-medium text-ink/70 dark:text-white/70">Amount</span>
+        <span class="font-display font-semibold text-2xl text-primary dark:text-teal">₹29</span>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="paymentCancelBtn" type="button"
+          class="flex-1 border border-ink/15 dark:border-white/15 hover:bg-mist dark:hover:bg-white/5 font-semibold py-3.5 rounded-xl transition-colors">
+          Cancel
+        </button>
+        <button id="paymentDoneBtn"
+          class="flex-1 bg-primary hover:bg-primary/90 text-white rounded-xl py-3.5 font-semibold transition flex items-center justify-center gap-2">
+          <span id="paymentDoneLabel">Okay</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= FULL PREDICTION REPORT MODAL ================= -->
+<div id="reportModal" class="modal-overlay">
+  <div class="modal-pop w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-700">
+      <div>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Your Full Prediction Report</h3>
+        <p id="reportSubtitle" class="text-xs text-gray-500 dark:text-gray-400 mt-1"></p>
+      </div>
+      <button id="closeReport" type="button" class="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div id="reportBody" class="p-6 space-y-4"></div>
+  </div>
+</div>
+
+<!-- ================= FEATURES ================= -->
+<section class="px-5 md:px-8 py-20 bg-white/50 dark:bg-white/[0.02]">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center max-w-2xl mx-auto mb-14">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">Everything in one place</span>
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3">No more juggling ten PDFs</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- feature cards -->
+      <div class="reveal lift glass rounded-2xl p-7 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-teal flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i class="fa-solid fa-robot text-white"></i></div>
+        <h3 class="font-semibold text-xl mb-2">AI Predictor</h3>
+        <p class="text-sm text-ink/60 dark:text-white/60">Instant chance-of-admission for every eligible college, ranked Dream to Safe.</p>
+      </div>
+      <div class="reveal reveal-delay-1 lift glass rounded-2xl p-7 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal to-accent flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i class="fa-solid fa-scale-balanced text-white"></i></div>
+        <h3 class="font-semibold text-xl mb-2">College Comparison</h3>
+        <p class="text-sm text-ink/60 dark:text-white/60">Put three colleges side by side on fees, placements, cutoffs and campus life.</p>
+      </div>
+      <div class="reveal reveal-delay-2 lift glass rounded-2xl p-7 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-accent to-primary flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i class="fa-solid fa-map-signs text-white"></i></div>
+        <h3 class="font-semibold text-xl mb-2">CAP Guide</h3>
+        <p class="text-sm text-ink/60 dark:text-white/60">A plain-English walk-through of registration, choice filling, freeze and float.</p>
+      </div>
+      <div class="reveal lift glass rounded-2xl p-7 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-teal flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i class="fa-solid fa-star text-white"></i></div>
+        <h3 class="font-semibold text-xl mb-2">Verified Reviews</h3>
+        <p class="text-sm text-ink/60 dark:text-white/60">Real ratings on faculty, hostel, mess and placements from current students.</p>
+      </div>
+      <div class="reveal reveal-delay-1 lift glass rounded-2xl p-7 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal to-accent flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i class="fa-solid fa-bell text-white"></i></div>
+        <h3 class="font-semibold text-xl mb-2">Admission Alerts</h3>
+        <p class="text-sm text-ink/60 dark:text-white/60">Never miss a CAP round, merit list or spot-round deadline again.</p>
+      </div>
+      <div class="reveal reveal-delay-2 lift glass rounded-2xl p-7 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-accent to-primary flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i class="fa-solid fa-chart-line text-white"></i></div>
+        <h3 class="font-semibold text-xl mb-2">Cutoff Trends</h3>
+        <p class="text-sm text-ink/60 dark:text-white/60">Ten years of CAP cutoffs, charted by branch, category and round.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COLLEGES EXPLORER PREVIEW ================= -->
+<section id="colleges" class="px-5 md:px-8 py-20">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Heading -->
+    <div class="reveal flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-accent font-semibold text-sm tracking-wide uppercase">
+          Popular Right Now
+        </span>
+        <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3">
+          Explore Maharashtra's Top Engineering Colleges
+        </h2>
+        <p class="text-ink/60 dark:text-white/60 mt-3">
+          Browse top engineering colleges city-wise and discover colleges that
+          match your MHT CET percentile.
+        </p>
+      </div>
+      <a href="#"
+         class="text-primary dark:text-teal font-semibold text-sm inline-flex items-center gap-1.5 hover:gap-2.5 transition-all">
+        View All 100+ Colleges
+        <i class="fa-solid fa-arrow-right text-xs"></i>
+      </a>
+    </div>
+
+    <!-- City Toggle -->
+    <div class="flex flex-wrap justify-center gap-3 mb-10" id="cityToggle">
+      <button class="city-btn" data-city="nagpur">Nagpur</button>
+      <button class="city-btn" data-city="pune">Pune</button>
+      <button class="city-btn" data-city="mumbai">Mumbai</button>
+      <button class="city-btn" data-city="nashik">Nashik</button>
+      <button class="city-btn" data-city="aurangabad">Aurangabad</button>
+      <button class="city-btn" data-city="kolhapur">Kolhapur</button>
+      <button class="city-btn" data-city="amravati">Amravati</button>
+      <button class="city-btn" data-city="solapur">Solapur</button>
+      <button class="city-btn" data-city="jalgaon">Jalgaon</button>
+      <button class="city-btn" data-city="nanded">Nanded</button>
+      <button class="city-btn active" data-city="all">All</button>
+    </div>
+
+    <!-- College Grid -->
+    <div id="collegeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Cards are injected by renderColleges() below -->
+    </div>
+
+  </div>
+</section>
+
+<script>
+  // ---------- 105 Maharashtra engineering colleges across 10 cities ----------
+  const searchLink = (name) =>
+    `https://www.google.com/search?q=${encodeURIComponent(name + " official website")}`;
+
+  const colleges = [
+    // ---------------- NAGPUR (12) ----------------
+    { name: "Visvesvaraya National Institute of Technology (VNIT)", city: "nagpur", type: "Government", website: "https://vnit.ac.in", image: "https://commons.wikimedia.org/wiki/Special:FilePath/VNIT%20-%20panoramio%20(10).jpg?width=800" },
+    { name: "Shri Ramdeobaba College of Engineering & Management (RCOEM)", city: "nagpur", type: "Private", website: "https://www.rknec.edu", image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "G H Raisoni College of Engineering (GHRCE)", city: "nagpur", type: "Private", website: "https://www.raisoni.net/nagpur", image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Yeshwantrao Chavan College of Engineering (YCCE)", city: "nagpur", type: "Private", website: "https://www.ycce.edu", image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Government College of Engineering, Nagpur (GCOEN)", city: "nagpur", type: "Government", website: "https://gcoen.ac.in", image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "K.D.K. College of Engineering", city: "nagpur", type: "Private", website: "https://www.kdkce.edu.in", image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "St. Vincent Pallotti College of Engineering & Technology", city: "nagpur", type: "Private", website: "https://www.stvincentngp.edu.in", image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Priyadarshini College of Engineering", city: "nagpur", type: "Private", website: "https://www.pcenagpur.edu.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "Anjuman College of Engineering & Technology", city: "nagpur", type: "Private", website: "https://www.acetnagpur.edu.in", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "S.B. Jain Institute of Technology, Management & Research", city: "nagpur", type: "Private", website: "https://www.sbjitmr.com", image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Nagpur Institute of Technology", city: "nagpur", type: "Private", website: searchLink("Nagpur Institute of Technology"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Priyadarshini Bhagwati College of Engineering", city: "nagpur", type: "Private", website: searchLink("Priyadarshini Bhagwati College of Engineering"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- PUNE (12) ----------------
+    { name: "College of Engineering, Pune (COEP Technological University)", city: "pune", type: "Government", website: "https://www.coeptech.ac.in", image: "https://commons.wikimedia.org/wiki/Special:FilePath/COEP%20Main%20building.JPG?width=800" },
+    { name: "MIT World Peace University", city: "pune", type: "Private", website: "https://mitwpu.edu.in", image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Vishwakarma Institute of Technology (VIT)", city: "pune", type: "Private", website: "https://www.vit.edu", image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Pune Institute of Computer Technology (PICT)", city: "pune", type: "Private", website: "https://pict.edu", image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Army Institute of Technology", city: "pune", type: "Private", website: "https://www.aitpune.com", image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Sinhgad College of Engineering", city: "pune", type: "Private", website: "https://www.sinhgad.edu", image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Cummins College of Engineering for Women", city: "pune", type: "Private", website: "https://cumminscollege.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "D Y Patil College of Engineering, Akurdi", city: "pune", type: "Private", website: "https://www.dypcoeakurdi.ac.in", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "Bharati Vidyapeeth College of Engineering, Pune", city: "pune", type: "Private", website: "https://www.bvucoep.edu.in", image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Vishwakarma Institute of Information Technology (VIIT)", city: "pune", type: "Private", website: "https://viit.ac.in", image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Pimpri Chinchwad College of Engineering (PCCOE)", city: "pune", type: "Private", website: "https://www.pccoepune.org", image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "MIT Academy of Engineering, Alandi", city: "pune", type: "Private", website: "https://www.mitaoe.ac.in", image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- MUMBAI (12) ----------------
+    { name: "Veermata Jijabai Technological Institute (VJTI)", city: "mumbai", type: "Government", website: "https://vjti.ac.in", image: "https://commons.wikimedia.org/wiki/Special:FilePath/VJTI%20Main%20Gate.jpg?width=800" },
+    { name: "Institute of Chemical Technology (ICT)", city: "mumbai", type: "Government", website: "https://www.ictmumbai.edu.in", image: "https://commons.wikimedia.org/wiki/Special:FilePath/UDCT%20Wadala.jpg?width=800" },
+    { name: "Sardar Patel Institute of Technology (SPIT)", city: "mumbai", type: "Private", website: "https://www.spit.ac.in", image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "K J Somaiya College of Engineering", city: "mumbai", type: "Private", website: "https://kjsce.somaiya.edu", image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Thadomal Shahani Engineering College", city: "mumbai", type: "Private", website: "https://www.tsec.edu", image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Dwarkadas J. Sanghvi College of Engineering (DJSCE)", city: "mumbai", type: "Private", website: "https://www.djsce.ac.in", image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Fr. Conceicao Rodrigues College of Engineering (Fr. CRCE)", city: "mumbai", type: "Private", website: "https://www.fcrit.ac.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "Rajiv Gandhi Institute of Technology", city: "mumbai", type: "Private", website: "https://www.rgit.ac.in", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "Atharva College of Engineering", city: "mumbai", type: "Private", website: "https://www.atharvacoe.ac.in", image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Xavier Institute of Engineering", city: "mumbai", type: "Private", website: "https://www.xavier.ac.in", image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "St. Francis Institute of Technology", city: "mumbai", type: "Private", website: "https://www.sfit.ac.in", image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "Vidyalankar Institute of Technology", city: "mumbai", type: "Private", website: "https://www.vit.edu.in", image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- NASHIK (12) ----------------
+    { name: "K.K. Wagh Institute of Engineering Education & Research", city: "nashik", type: "Private", website: "https://www.kkwagh.edu.in", image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Sandip Institute of Technology & Research Centre", city: "nashik", type: "Private", website: "https://sandipfoundation.org", image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "MET's Institute of Engineering, Bhujbal Knowledge City", city: "nashik", type: "Private", website: "https://www.met.edu", image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Matoshri College of Engineering & Research Centre", city: "nashik", type: "Private", website: "https://www.matoshri.edu.in", image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Guru Gobind Singh College of Engineering & Research Centre", city: "nashik", type: "Private", website: searchLink("Guru Gobind Singh College of Engineering and Research Centre Nashik"), image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "SNJB's Late Sau. K.B.J. College of Engineering", city: "nashik", type: "Private", website: searchLink("SNJB College of Engineering Chandwad"), image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "Brahma Valley College of Engineering & Research", city: "nashik", type: "Private", website: searchLink("Brahma Valley College of Engineering and Research Nashik"), image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "R.H. Sapat College of Engineering", city: "nashik", type: "Private", website: searchLink("RH Sapat College of Engineering Nashik"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "NDMVP's Karmaveer Baburao Thakare College of Engineering", city: "nashik", type: "Private", website: searchLink("NDMVP Karmaveer Baburao Thakare College of Engineering Nashik"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "Jawahar Education Society's College of Engineering, Nashik", city: "nashik", type: "Private", website: searchLink("Jawahar Education Society College of Engineering Nashik"), image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "K.V.N. Naik College of Engineering", city: "nashik", type: "Private", website: searchLink("KVN Naik College of Engineering Nashik"), image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Pravara Rural Engineering College, Loni", city: "nashik", type: "Private", website: searchLink("Pravara Rural Engineering College Loni"), image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- AURANGABAD / CHH. SAMBHAJINAGAR (12) ----------------
+    { name: "Government College of Engineering, Aurangabad (GECA)", city: "aurangabad", type: "Government", website: "https://geca.ac.in", image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "MIT Aurangabad", city: "aurangabad", type: "Private", website: "https://mit.asia", image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Jawaharlal Nehru Engineering College (JNEC)", city: "aurangabad", type: "Private", website: "https://www.jnec.ac.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "Deogiri Institute of Engineering & Management Studies", city: "aurangabad", type: "Private", website: "https://www.diems.ac.in", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "P.E.S. College of Engineering, Aurangabad", city: "aurangabad", type: "Private", website: searchLink("PES College of Engineering Aurangabad"), image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "CSMSS Chh. Shahu College of Engineering", city: "aurangabad", type: "Private", website: searchLink("CSMSS Chh Shahu College of Engineering Aurangabad"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Shreeyash College of Engineering & Technology", city: "aurangabad", type: "Private", website: searchLink("Shreeyash College of Engineering and Technology Aurangabad"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "Everest Education Society's College of Engineering", city: "aurangabad", type: "Private", website: searchLink("Everest Education Society College of Engineering Aurangabad"), image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Hi-Tech Institute of Technology", city: "aurangabad", type: "Private", website: searchLink("Hi-Tech Institute of Technology Aurangabad"), image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Marathwada Institute of Technology", city: "aurangabad", type: "Private", website: searchLink("Marathwada Institute of Technology Aurangabad"), image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Rajarshi Shahu College of Engineering, Aurangabad", city: "aurangabad", type: "Private", website: searchLink("Rajarshi Shahu College of Engineering Aurangabad"), image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Shri Bhagwan College of Engineering", city: "aurangabad", type: "Private", website: searchLink("Shri Bhagwan College of Engineering Aurangabad"), image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- KOLHAPUR (10) ----------------
+    { name: "Kolhapur Institute of Technology's College of Engineering (KIT)", city: "kolhapur", type: "Private", website: "https://kitcoek.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "D.Y. Patil College of Engineering & Technology, Kolhapur", city: "kolhapur", type: "Private", website: "https://kolhapur.dypatil.edu", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "Rajarambapu Institute of Technology", city: "kolhapur", type: "Private", website: "https://www.ritindia.edu", image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Tatyasaheb Kore Institute of Engineering & Technology", city: "kolhapur", type: "Private", website: "https://www.tkietwarana.org", image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Sanjay Ghodawat Institute", city: "kolhapur", type: "Private", website: "https://www.sginstitute.in", image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "Ashokrao Mane Group of Institutions", city: "kolhapur", type: "Private", website: searchLink("Ashokrao Mane Group of Institutions Kolhapur"), image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Bharati Vidyapeeth's College of Engineering, Kolhapur", city: "kolhapur", type: "Private", website: searchLink("Bharati Vidyapeeth College of Engineering Kolhapur"), image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Dr. J.J. Magdum College of Engineering", city: "kolhapur", type: "Private", website: searchLink("Dr JJ Magdum College of Engineering Kolhapur"), image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Vishweshwarya Technical Campus", city: "kolhapur", type: "Private", website: searchLink("Vishweshwarya Technical Campus Kolhapur"), image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Annasaheb Dange College of Engineering & Technology", city: "kolhapur", type: "Private", website: searchLink("Annasaheb Dange College of Engineering and Technology"), image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- AMRAVATI (10) ----------------
+    { name: "Government College of Engineering, Amravati", city: "amravati", type: "Government", website: "https://www.gcoea.ac.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "Shri Sant Gajanan Maharaj College of Engineering, Shegaon", city: "amravati", type: "Private", website: "https://ssgmce.ac.in", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "Prof. Ram Meghe Institute of Technology & Research", city: "amravati", type: "Private", website: searchLink("Prof Ram Meghe Institute of Technology and Research Amravati"), image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Sipna College of Engineering & Technology", city: "amravati", type: "Private", website: searchLink("Sipna College of Engineering and Technology Amravati"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "P.R. Pote Patil College of Engineering & Management", city: "amravati", type: "Private", website: searchLink("PR Pote Patil College of Engineering and Management Amravati"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "HVPM's College of Engineering & Technology", city: "amravati", type: "Private", website: searchLink("HVPM College of Engineering and Technology Amravati"), image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Dr. Rajendra Gode Institute of Technology & Research", city: "amravati", type: "Private", website: searchLink("Dr Rajendra Gode Institute of Technology and Research Amravati"), image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Anuradha Engineering College", city: "amravati", type: "Private", website: searchLink("Anuradha Engineering College Chikhli"), image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Prof. Ram Meghe College of Engineering & Management", city: "amravati", type: "Private", website: searchLink("Prof Ram Meghe College of Engineering and Management Badnera"), image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Government Polytechnic Amravati (Degree Section)", city: "amravati", type: "Government", website: searchLink("Government Polytechnic Amravati"), image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- SOLAPUR (9) ----------------
+    { name: "Walchand Institute of Technology", city: "solapur", type: "Private", website: "https://www.witsolapur.org", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "N.K. Orchid College of Engineering & Technology", city: "solapur", type: "Private", website: searchLink("NK Orchid College of Engineering and Technology Solapur"), image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "Fabtech Technical Campus College of Engineering & Research", city: "solapur", type: "Private", website: searchLink("Fabtech Technical Campus Sangola"), image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Vidya Vikas Pratishthan's Institute of Engineering & Technology", city: "solapur", type: "Private", website: searchLink("Vidya Vikas Pratishthan Institute of Engineering and Technology Solapur"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "N.B. Navale Sinhgad College of Engineering, Kegaon", city: "solapur", type: "Private", website: searchLink("NB Navale Sinhgad College of Engineering Solapur"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "Shri Vitthal Education & Research Institute's College of Engineering", city: "solapur", type: "Private", website: searchLink("Shri Vitthal Education and Research Institute College of Engineering Solapur"), image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Sinhgad Academy of Engineering, Solapur Region", city: "solapur", type: "Private", website: searchLink("Sinhgad Academy of Engineering Solapur"), image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "Zeal College of Engineering & Research (Solapur Region)", city: "solapur", type: "Private", website: searchLink("Zeal College of Engineering and Research"), image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Government College of Engineering, Karad (Solapur Region)", city: "solapur", type: "Government", website: searchLink("Government College of Engineering Karad"), image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- JALGAON (9) ----------------
+    { name: "R.C. Patel Institute of Technology", city: "jalgaon", type: "Private", website: "https://www.rcpit.ac.in", image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Godavari College of Engineering", city: "jalgaon", type: "Private", website: "https://www.godavari.org.in", image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "SSBT's College of Engineering & Technology", city: "jalgaon", type: "Private", website: "https://www.ssbt.edu.in", image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "G H Raisoni Institute of Engineering & Business Management, Jalgaon", city: "jalgaon", type: "Private", website: searchLink("GH Raisoni Institute of Engineering and Business Management Jalgaon"), image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Shram Sadhana Trust's College of Engineering & Technology", city: "jalgaon", type: "Private", website: searchLink("Shram Sadhana Trust College of Engineering and Technology Jalgaon"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "K.C.E. Society's College of Engineering & IT", city: "jalgaon", type: "Private", website: searchLink("KCE Society College of Engineering and Information Technology Jalgaon"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+    { name: "Jamnabai Narsee? — J.T. Mahajan College of Engineering", city: "jalgaon", type: "Private", website: searchLink("JT Mahajan College of Engineering Jalgaon"), image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" },
+    { name: "Government Engineering College, Jalgaon", city: "jalgaon", type: "Government", website: searchLink("Government Engineering College Jalgaon"), image: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=80" },
+    { name: "North Maharashtra University Institute of Engineering", city: "jalgaon", type: "Government", website: searchLink("North Maharashtra University Institute of Engineering"), image: "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=800&q=80" },
+
+    // ---------------- NANDED (7) ----------------
+    { name: "Shri Guru Gobind Singhji Institute of Engineering & Technology (SGGSIE&T)", city: "nanded", type: "Government", website: "https://sggs.ac.in", image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80" },
+    { name: "Matoshri Pratishthan's Group of Institutions, Nanded", city: "nanded", type: "Private", website: searchLink("Matoshri Pratishthan Group of Institutions Nanded"), image: "https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Vishwabharati College of Engineering, Ashti (Nanded)", city: "nanded", type: "Private", website: searchLink("Vishwabharati College of Engineering Nanded"), image: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80" },
+    { name: "Everest College of Engineering & Technology, Nanded", city: "nanded", type: "Private", website: searchLink("Everest College of Engineering and Technology Nanded"), image: "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=800&q=80" },
+    { name: "N.J. Wadia? — Bhagwant Institute of Technology, Nanded Region", city: "nanded", type: "Private", website: searchLink("Bhagwant Institute of Technology Nanded"), image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=800&q=80" },
+    { name: "Government Polytechnic, Nanded (Degree Section)", city: "nanded", type: "Government", website: searchLink("Government Polytechnic Nanded"), image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" },
+    { name: "Swami Ramanand Teerth Marathwada University, Engineering Dept.", city: "nanded", type: "Government", website: searchLink("Swami Ramanand Teerth Marathwada University Nanded Engineering"), image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80" },
+  ];
+
+  // ---------- Render logic ----------
+  const grid = document.getElementById("collegeGrid");
+  const cityButtons = document.querySelectorAll(".city-btn");
+
+  const DEFAULT_COLLEGE_IMAGE = "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80";
+
+  function collegeCard(c) {
+    return `
+      <a href="${c.website}" target="_blank" rel="noopener noreferrer"
+         class="group rounded-2xl overflow-hidden glass block hover:-translate-y-1 transition-transform duration-300">
+        <div class="h-[220px] w-full overflow-hidden rounded-t-2xl">
+          <img
+            src="${c.image}"
+            alt="${c.name} campus"
+            loading="lazy"
+            decoding="async"
+            width="800"
+            height="220"
+            class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+            onerror="this.onerror=null;this.src='${DEFAULT_COLLEGE_IMAGE}';"
+          >
+        </div>
+        <div class="p-5 space-y-2">
+          <h3 class="font-semibold text-base leading-snug">${c.name}</h3>
+          <p class="text-xs uppercase tracking-wide text-ink/50 dark:text-white/50">
+            ${c.city.charAt(0).toUpperCase() + c.city.slice(1)} &middot; ${c.type}
+          </p>
+          <span class="inline-flex items-center gap-1 text-primary dark:text-teal text-sm font-medium">
+            Visit Website <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          </span>
+        </div>
+      </a>`;
+  }
+
+  function renderColleges(city) {
+    const list = city === "all" ? colleges : colleges.filter(c => c.city === city);
+    grid.innerHTML = list.map(collegeCard).join("");
+  }
+
+  cityButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      cityButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderColleges(btn.dataset.city);
+    });
+  });
+
+  // Initial load — "All" is active by default
+  renderColleges("all");
+</script>
+<!-- ================= COMPARE ================= -->
+<section id="compare" class="px-5 md:px-8 py-20 bg-white/50 dark:bg-white/[0.02]">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center max-w-3xl mx-auto mb-14">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">
+        Top Engineering Colleges in Maharashtra
+      </span>
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3">
+        Compare Top 5 Engineering Colleges
+      </h2>
+      <p class="mt-4 text-ink/70 dark:text-white/70">
+        Compare placements, fees, accreditation, ratings, and hostel facilities.
+      </p>
+    </div>
+
+    <div class="reveal glass rounded-3xl p-6 md:p-8 overflow-x-auto">
+      <table class="w-full min-w-[1200px] text-sm">
+        <thead>
+          <tr class="text-left text-ink/60 dark:text-white/60">
+            <th class="pb-4 font-medium">Criteria</th>
+            <th class="pb-4 font-semibold text-base">COEP Pune</th>
+            <th class="pb-4 font-semibold text-base">VJTI Mumbai</th>
+            <th class="pb-4 font-semibold text-base">ICT Mumbai</th>
+            <th class="pb-4 font-semibold text-base">PICT Pune</th>
+            <th class="pb-4 font-semibold text-base">Walchand College, Sangli</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-ink/5 dark:divide-white/10">
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Overall Rating</td>
+            <td class="font-semibold">⭐⭐⭐⭐⭐ 4.8/5</td>
+            <td class="font-semibold">⭐⭐⭐⭐⭐ 4.8/5</td>
+            <td class="font-semibold">⭐⭐⭐⭐⭐ 4.7/5</td>
+            <td class="font-semibold">⭐⭐⭐⭐☆ 4.6/5</td>
+            <td class="font-semibold">⭐⭐⭐⭐☆ 4.5/5</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Average Package</td>
+            <td class="font-semibold">₹12 LPA</td>
+            <td class="font-semibold">₹11.5 LPA</td>
+            <td class="font-semibold">₹10.8 LPA</td>
+            <td class="font-semibold">₹9.5 LPA</td>
+            <td class="font-semibold">₹8.2 LPA</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Highest Package</td>
+            <td>₹50+ LPA</td>
+            <td>₹57 LPA</td>
+            <td>₹45 LPA</td>
+            <td>₹44 LPA</td>
+            <td>₹30 LPA</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Annual Fees</td>
+            <td>₹95,000</td>
+            <td>₹85,000</td>
+            <td>₹90,000</td>
+            <td>₹1,05,000</td>
+            <td>₹82,000</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">NAAC Grade</td>
+            <td>A++</td>
+            <td>A++</td>
+            <td>A++</td>
+            <td>A+</td>
+            <td>A+</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">NIRF Ranking</td>
+            <td>Top 80</td>
+            <td>Top 120</td>
+            <td>Top 40</td>
+            <td>Top 150</td>
+            <td>Top 180</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Hostel</td>
+            <td>Available ✅</td>
+            <td>Available ✅</td>
+            <td>Available ✅</td>
+            <td>Limited ⚠️</td>
+            <td>Available ✅</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Placement Rating</td>
+            <td>⭐⭐⭐⭐⭐</td>
+            <td>⭐⭐⭐⭐⭐</td>
+            <td>⭐⭐⭐⭐⭐</td>
+            <td>⭐⭐⭐⭐☆</td>
+            <td>⭐⭐⭐⭐☆</td>
+          </tr>
+
+          <tr>
+            <td class="py-4 text-ink/60 dark:text-white/60">Campus Rating</td>
+            <td>4.8/5</td>
+            <td>4.7/5</td>
+            <td>4.8/5</td>
+            <td>4.6/5</td>
+            <td>4.5/5</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- ================= CAP GUIDE TIMELINE ================= -->
+<section id="cap-guide" class="px-5 md:px-8 py-20">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center max-w-2xl mx-auto mb-16">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">Know the process</span>
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3">Your CAP round, step by step</h2>
+    </div>
+
+    <div class="relative">
+      <div class="hidden md:block absolute top-6 left-0 right-0 h-0.5 bg-gradient-to-r from-primary via-teal to-accent"></div>
+      <div class="grid md:grid-cols-6 gap-8">
+        <div class="reveal text-center">
+          <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center mx-auto font-display font-semibold relative z-10 mb-4">1</div>
+          <h4 class="font-semibold text-sm mb-1">Registration</h4>
+          <p class="text-xs text-ink/60 dark:text-white/60">Create your CAP profile online</p>
+        </div>
+        <div class="reveal reveal-delay-1 text-center">
+          <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center mx-auto font-display font-semibold relative z-10 mb-4">2</div>
+          <h4 class="font-semibold text-sm mb-1">Documents</h4>
+          <p class="text-xs text-ink/60 dark:text-white/60">Upload and verify at an FC</p>
+        </div>
+        <div class="reveal reveal-delay-2 text-center">
+          <div class="w-12 h-12 rounded-full bg-teal text-white flex items-center justify-center mx-auto font-display font-semibold relative z-10 mb-4">3</div>
+          <h4 class="font-semibold text-sm mb-1">Choice Filling</h4>
+          <p class="text-xs text-ink/60 dark:text-white/60">Rank colleges and branches</p>
+        </div>
+        <div class="reveal reveal-delay-3 text-center">
+          <div class="w-12 h-12 rounded-full bg-teal text-white flex items-center justify-center mx-auto font-display font-semibold relative z-10 mb-4">4</div>
+          <h4 class="font-semibold text-sm mb-1">Merit List</h4>
+          <p class="text-xs text-ink/60 dark:text-white/60">Check your rank and seat</p>
+        </div>
+        <div class="reveal reveal-delay-4 text-center">
+          <div class="w-12 h-12 rounded-full bg-accent text-primary flex items-center justify-center mx-auto font-display font-semibold relative z-10 mb-4">5</div>
+          <h4 class="font-semibold text-sm mb-1">Freeze / Float</h4>
+          <p class="text-xs text-ink/60 dark:text-white/60">Lock your seat or try for better</p>
+        </div>
+        <div class="reveal text-center">
+          <div class="w-12 h-12 rounded-full bg-accent text-primary flex items-center justify-center mx-auto font-display font-semibold relative z-10 mb-4">6</div>
+          <h4 class="font-semibold text-sm mb-1">Spot Round</h4>
+          <p class="text-xs text-ink/60 dark:text-white/60">Last chance for vacant seats</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHART ================= -->
+<section class="px-5 md:px-8 py-20 bg-white/50 dark:bg-white/[0.02]">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 items-center">
+    <div class="reveal">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">Data-backed</span>
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3 mb-5">Cutoffs, charted honestly</h2>
+      <p class="text-ink/60 dark:text-white/60 mb-6">Computer Engineering closing percentile at a Pune Open-category college, last five CAP rounds. Every prediction is grounded in trends like this — not guesswork.</p>
+      <div class="flex gap-6">
+        <div><div class="font-display font-semibold text-2xl text-primary dark:text-teal">+3.2%</div><div class="text-xs text-ink/50 dark:text-white/50">YoY cutoff rise</div></div>
+        <div><div class="font-display font-semibold text-2xl text-primary dark:text-teal">96.4</div><div class="text-xs text-ink/50 dark:text-white/50">2026 closing</div></div>
+      </div>
+    </div>
+    <div class="reveal glass rounded-3xl p-6 lift">
+      <canvas id="cutoffChart" height="220"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS (marquee) ================= -->
+<section id="reviews" class="py-20 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 mb-12">
+    <div class="reveal text-center max-w-2xl mx-auto">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">Student voices</span>
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3">Trusted by 50,000+ students</h2>
+    </div>
+  </div>
+
+  <div class="marquee-wrap">
+    <div id="marqueeTrack" class="marquee-track flex gap-6 w-max px-5"></div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" class="px-5 md:px-8 py-20">
+  <div class="max-w-3xl mx-auto">
+    <div class="reveal text-center mb-12">
+      <span class="text-accent font-semibold text-sm tracking-wide uppercase">Questions</span>
+      <h2 class="font-display font-semibold text-3xl md:text-[40px] mt-3">Frequently asked</h2>
+    </div>
+
+    <div class="space-y-3" id="faqList">
+      <details class="reveal glass rounded-2xl p-5" open>
+        <summary class="flex items-center justify-between font-semibold"><span>Is UniMatch really free to use?</span><i class="fa-solid fa-chevron-down chev text-sm text-ink/40"></i></summary>
+        <p class="text-sm text-ink/60 dark:text-white/60 mt-3">Yes — the predictor, college explorer and CAP guide are completely free for every student.</p>
+      </details>
+      <details class="reveal reveal-delay-1 glass rounded-2xl p-5">
+        <summary class="flex items-center justify-between font-semibold"><span>How accurate is the AI predictor?</span><i class="fa-solid fa-chevron-down chev text-sm text-ink/40"></i></summary>
+        <p class="text-sm text-ink/60 dark:text-white/60 mt-3">Predictions are built on ten years of official CAP cutoff data across category, branch and round, refreshed every admission cycle.</p>
+      </details>
+      <details class="reveal reveal-delay-2 glass rounded-2xl p-5">
+        <summary class="flex items-center justify-between font-semibold"><span>Does UniMatch cover private and autonomous colleges?</span><i class="fa-solid fa-chevron-down chev text-sm text-ink/40"></i></summary>
+        <p class="text-sm text-ink/60 dark:text-white/60 mt-3">Yes — government, private, autonomous and university-affiliated colleges across Maharashtra are all included.</p>
+      </details>
+      <details class="reveal reveal-delay-3 glass rounded-2xl p-5">
+        <summary class="flex items-center justify-between font-semibold"><span>Will I get alerts for CAP deadlines?</span><i class="fa-solid fa-chevron-down chev text-sm text-ink/40"></i></summary>
+        <p class="text-sm text-ink/60 dark:text-white/60 mt-3">Turn on Admission Alerts and you'll be notified for registration, merit lists and every spot round.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="px-5 md:px-8 pb-20">
+  <div class="reveal max-w-7xl mx-auto rounded-[2rem] bg-gradient-to-br from-primary to-[#1c3535] text-white p-10 md:p-16 text-center relative overflow-hidden">
+    <div class="absolute -top-16 -right-16 w-72 h-72 rounded-full bg-accent/20 blur-3xl blob1"></div>
+    <h2 class="font-display font-semibold text-3xl md:text-[40px] mb-4 relative">Ready to find your college?</h2>
+    <p class="text-white/70 mb-8 max-w-md mx-auto relative">Takes two minutes. No sign-up required to see your first prediction.</p>
+    <a href="#predictor" class="ripple btn-accent text-primary font-semibold px-8 py-4 rounded-full text-lg inline-flex items-center gap-2 relative">Predict My College <i class="fa-solid fa-arrow-right text-sm"></i></a>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="px-5 md:px-8 pt-16 pb-8 border-t border-ink/10 dark:border-white/10">
+  <div class="max-w-7xl mx-auto grid md:grid-cols-5 gap-10 mb-12">
+    <div class="md:col-span-2">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-teal flex items-center justify-center"><i class="fa-solid fa-graduation-cap text-white text-sm"></i></div>
+        <span class="font-display font-semibold text-lg">UniMatch</span>
+      </div>
+      <p class="text-sm text-ink/60 dark:text-white/60 max-w-xs mb-5">AI-powered admission platform for Maharashtra MHT CET students.</p>
+      <div class="flex gap-3">
+        <a href="#" class="w-9 h-9 rounded-full bg-mist dark:bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-colors"><i class="fa-brands fa-instagram text-sm"></i></a>
+        <a href="#" class="w-9 h-9 rounded-full bg-mist dark:bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-colors"><i class="fa-brands fa-linkedin-in text-sm"></i></a>
+        <a href="#" class="w-9 h-9 rounded-full bg-mist dark:bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-colors"><i class="fa-brands fa-x-twitter text-sm"></i></a>
+        <a href="#" class="w-9 h-9 rounded-full bg-mist dark:bg-white/10 flex items-center justify-center hover:bg-primary hover:text-white transition-colors"><i class="fa-brands fa-youtube text-sm"></i></a>
+      </div>
+    </div>
+    <div>
+      <h5 class="font-semibold text-sm mb-4">Product</h5>
+      <ul class="space-y-2.5 text-sm text-ink/60 dark:text-white/60">
+        <li><a href="#predictor" class="hover:text-primary dark:hover:text-accent">Predictor</a></li>
+        <li><a href="#colleges" class="hover:text-primary dark:hover:text-accent">Colleges</a></li>
+        <li><a href="#compare" class="hover:text-primary dark:hover:text-accent">Compare</a></li>
+        <li><a href="#reviews" class="hover:text-primary dark:hover:text-accent">Reviews</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 class="font-semibold text-sm mb-4">Resources</h5>
+      <ul class="space-y-2.5 text-sm text-ink/60 dark:text-white/60">
+        <li><a href="#cap-guide" class="hover:text-primary dark:hover:text-accent">CAP Guide</a></li>
+        <li><a href="#faq" class="hover:text-primary dark:hover:text-accent">FAQ</a></li>
+        <li><a href="#" class="hover:text-primary dark:hover:text-accent">Admission Alerts</a></li>
+        <li><a href="#" class="hover:text-primary dark:hover:text-accent">Blog</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 class="font-semibold text-sm mb-4">Newsletter</h5>
+      <p class="text-sm text-ink/60 dark:text-white/60 mb-3">CAP dates, straight to your inbox.</p>
+      <form class="flex gap-2" onsubmit="return false;">
+        <input type="email" placeholder="you@email.com" class="min-w-0 flex-1 rounded-full border border-ink/10 dark:border-white/15 bg-white/70 dark:bg-white/5 px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal outline-none">
+        <button class="w-10 h-10 shrink-0 rounded-full bg-primary text-white flex items-center justify-center hover:bg-teal transition-colors"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto pt-6 border-t border-ink/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-ink/50 dark:text-white/50">
+    <span>© 2026 UniMatch. All rights reserved.</span>
+    <div class="flex gap-5">
+      <a href="#" class="hover:text-primary dark:hover:text-accent">Privacy Policy</a>
+      <a href="#" class="hover:text-primary dark:hover:text-accent">Terms</a>
+      <a href="#" class="hover:text-primary dark:hover:text-accent">Cookies</a>
+      <a href="#" class="hover:text-primary dark:hover:text-accent">Contact</a>
+      <button id="openAdmin" type="button" class="hover:text-primary dark:hover:text-accent">Admin</button>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= ADMIN LOGIN ================= -->
+<div id="adminLoginModal" class="modal-overlay">
+  <div class="modal-pop w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-2xl">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-700">
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white"><i class="fa-solid fa-user-shield mr-2 text-primary"></i>Admin Access</h3>
+      <button id="closeAdminLogin" type="button" class="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="adminLoginForm" class="p-6 space-y-4" novalidate autocomplete="off">
+      <div>
+        <label class="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Admin Password</label>
+        <input type="password" name="adminPassword" required placeholder="Enter admin password"
+          class="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+        <p class="field-error" data-error-for="adminPassword"></p>
+      </div>
+      <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white rounded-lg py-3 font-semibold transition">Enter Dashboard</button>
+      <p class="text-[11px] text-center text-gray-400">Demo default password: <code class="font-mono">admin@2026</code> — change ADMIN_PASSWORD_HASH before going live.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= ADMIN DASHBOARD ================= -->
+<div id="adminDashboard" class="hidden fixed inset-0 z-[80] bg-bg dark:bg-[#0e1615] overflow-y-auto">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-8">
+    <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-teal flex items-center justify-center"><i class="fa-solid fa-user-shield text-white"></i></div>
+        <div>
+          <h2 class="font-display font-semibold text-2xl">Admin Dashboard</h2>
+          <p class="text-xs text-ink/50 dark:text-white/50">UniMatch internal control panel</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="exportUsersBtn" class="text-sm font-semibold px-4 py-2.5 rounded-full border border-ink/15 dark:border-white/15 hover:bg-mist dark:hover:bg-white/5 transition-colors"><i class="fa-solid fa-file-csv mr-1.5"></i>Export CSV</button>
+        <button id="closeAdmin" class="text-sm font-semibold px-4 py-2.5 rounded-full bg-primary text-white hover:bg-primary/90 transition-colors"><i class="fa-solid fa-arrow-right-from-bracket mr-1.5"></i>Exit</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div id="adminStats" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"></div>
+
+    <!-- Usage chart -->
+    <div class="glass rounded-2xl p-6 mb-8">
+      <h3 class="font-semibold mb-4">Prediction Usage Overview</h3>
+      <canvas id="usageChart" height="90"></canvas>
+    </div>
+
+    <!-- Users -->
+    <div class="glass rounded-2xl p-6 mb-8">
+      <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+        <h3 class="font-semibold">Registered Users</h3>
+        <input id="userSearchInput" type="text" placeholder="Search by name, email or mobile..." class="rounded-full border border-ink/10 dark:border-white/15 bg-white/70 dark:bg-white/5 px-4 py-2 text-sm w-72 max-w-full focus:ring-2 focus:ring-teal outline-none">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full admin-table min-w-[820px]">
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Mobile</th><th>Predictions Used</th><th>Status</th><th>Registered</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+      <p id="noUsersMsg" class="hidden text-center text-sm text-ink/40 py-8">No users match your search.</p>
+    </div>
+
+    <!-- Payments -->
+    <div class="glass rounded-2xl p-6 mb-12">
+      <h3 class="font-semibold mb-4">Payment History &amp; Verification</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full admin-table min-w-[720px]">
+          <thead><tr>
+            <th>User</th><th>Amount</th><th>Method</th><th>Submitted</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="paymentsTableBody"></tbody>
+        </table>
+      </div>
+      <p id="noPaymentsMsg" class="hidden text-center text-sm text-ink/40 py-8">No payment records yet.</p>
+    </div>
+  </div>
+</div>
+
+<!-- sticky mobile CTA -->
+<a href="#predictor" id="stickyCta" class="lg:hidden fixed bottom-4 left-4 right-4 z-40 btn-accent text-primary font-semibold text-center py-3.5 rounded-full shadow-xl translate-y-24 transition-transform duration-300">
+  Predict My College
+</a>
+
+<script>
+/* ---------- Dark mode ---------- */
+const darkToggle = document.getElementById('darkToggle');
+const html = document.documentElement;
+darkToggle.addEventListener('click', () => html.classList.toggle('dark'));
+
+/* ---------- Mobile menu ---------- */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('hidden');
+  mobileMenu.classList.toggle('flex');
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  mobileMenu.classList.add('hidden'); mobileMenu.classList.remove('flex');
+}));
+
+/* ---------- Navbar scroll state + sticky CTA reveal ---------- */
+const navbar = document.getElementById('navbar');
+const stickyCta = document.getElementById('stickyCta');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 20);
+  stickyCta.style.transform = window.scrollY > 500 ? 'translateY(0)' : 'translateY(120px)';
+});
+
+/* ---------- Ripple effect ---------- */
+document.querySelectorAll('.ripple').forEach(el => {
+  el.addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const span = document.createElement('span');
+    const size = Math.max(rect.width, rect.height);
+    span.className = 'rip';
+    span.style.width = span.style.height = size + 'px';
+    span.style.left = (e.clientX - rect.left - size/2) + 'px';
+    span.style.top = (e.clientY - rect.top - size/2) + 'px';
+    this.appendChild(span);
+    setTimeout(() => span.remove(), 650);
+  });
+});
+
+/* ---------- Scroll reveal ---------- */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => io.observe(el));
+
+/* ---------- Animated counters ---------- */
+function animateCount(el) {
+  const target = parseFloat(el.dataset.count);
+  const suffix = el.dataset.suffix || '';
+  const isDecimal = target % 1 !== 0;
+  let start = 0;
+  const duration = 1600;
+  const startTime = performance.now();
+  function step(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = start + (target - start) * eased;
+    el.textContent = (isDecimal ? val.toFixed(1) : Math.floor(val).toLocaleString()) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const counterIo = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { animateCount(entry.target); counterIo.unobserve(entry.target); }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => counterIo.observe(el));
+
+/* ---------- Interactive predictor ---------- */
+const baseColleges = [
+  { name: 'COEP Technological University', city: 'Pune', branch: 'Computer Engineering', cutoff: 98.9, fees: '₹1.1L/yr', logo: '🏛️' },
+  { name: 'VJTI Mumbai', city: 'Mumbai', branch: 'Computer Engineering', cutoff: 98.6, fees: '₹1.3L/yr', logo: '🏫' },
+  { name: 'PICT Pune', city: 'Pune', branch: 'Computer Engineering', cutoff: 96.4, fees: '₹1.6L/yr', logo: '🎓' },
+  { name: 'Walchand College, Sangli', city: 'Sangli', branch: 'Computer Engineering', cutoff: 93.8, fees: '₹1.0L/yr', logo: '🏢' },
+  { name: 'PVG COET, Pune', city: 'Pune', branch: 'Computer Engineering', cutoff: 89.5, fees: '₹1.4L/yr', logo: '🏬' },
+  { name: 'MIT WPU, Pune', city: 'Pune', branch: 'Computer Engineering', cutoff: 85.2, fees: '₹2.1L/yr', logo: '🏗️' },
+  { name: 'DYPCOE, Pune', city: 'Pune', branch: 'Computer Engineering', cutoff: 78.6, fees: '₹1.5L/yr', logo: '🏛️' },
+  { name: 'Sinhgad COE, Pune', city: 'Pune', branch: 'Computer Engineering', cutoff: 71.3, fees: '₹1.3L/yr', logo: '🎓' },
+];
+
+const percentileEl = document.getElementById('percentile');
+const percentileVal = document.getElementById('percentileVal');
+const resultsWrap = document.getElementById('predictorResults');
+
+function categoryFor(chance) {
+  if (chance < 35) return { label: 'Dream', cls: 'pill-dream', ring: '#C2410C' };
+  if (chance < 70) return { label: 'Moderate', cls: 'pill-moderate', ring: '#92400E' };
+  return { label: 'Safe', cls: 'pill-safe', ring: '#15803D' };
+}
+
+function computeChance(userPct, cutoff) {
+  const diff = userPct - cutoff;
+  let chance = 50 + diff * 9;
+  return Math.max(2, Math.min(98, Math.round(chance)));
+}
+
+function renderPredictor() {
+  const userPct = parseFloat(percentileEl.value);
+  percentileVal.textContent = userPct.toFixed(1);
+
+  const ranked = baseColleges.map(c => {
+    const chance = computeChance(userPct, c.cutoff);
+    return { ...c, chance, cat: categoryFor(chance) };
+  }).sort((a,b) => b.chance - a.chance).slice(0, 4);
+
+  resultsWrap.innerHTML = ranked.map(c => {
+    const circumference = 2 * Math.PI * 26;
+    const offset = circumference - (c.chance/100) * circumference;
+    return `
+    <div class="card-swap glass rounded-2xl p-5 lift">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-mist dark:bg-white/10 flex items-center justify-center text-lg">${c.logo}</div>
+          <div>
+            <div class="font-semibold text-sm leading-tight">${c.name}</div>
+            <div class="text-xs text-ink/50 dark:text-white/50">${c.city} · ${c.fees}</div>
+          </div>
+        </div>
+        <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${c.cat.cls} shrink-0">${c.cat.label}</span>
+      </div>
+      <div class="flex items-center justify-between mt-4">
+        <div class="ring-wrap">
+          <svg width="64" height="64">
+            <circle class="ring-bg" cx="32" cy="32" r="26" stroke-width="6" fill="none"></circle>
+            <circle class="ring-fg" cx="32" cy="32" r="26" stroke-width="6" fill="none"
+              stroke="${c.cat.ring}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"></circle>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center text-xs font-bold">${c.chance}%</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-ink/50 dark:text-white/50">2025 cutoff</div>
+          <div class="font-semibold text-sm">${c.cutoff}%ile</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+percentileEl.addEventListener('input', renderPredictor);
+document.getElementById('category').addEventListener('change', renderPredictor);
+document.getElementById('branch').addEventListener('change', renderPredictor);
+renderPredictor();
+
+/* ---------- College explorer cards (skeleton -> content) ---------- */
+const collegeData = [
+  { name: 'COEP Technological University', city: 'Pune', tag: 'Government · A++', rating: 4.6, fees: '₹1.1L/yr', img: 'from-primary to-teal' },
+  { name: 'VJTI Mumbai', city: 'Mumbai', tag: 'Government · A++', rating: 4.7, fees: '₹1.3L/yr', img: 'from-teal to-accent' },
+  { name: 'ICT Mumbai', city: 'Mumbai', tag: 'Autonomous · A+', rating: 4.5, fees: '₹1.8L/yr', img: 'from-accent to-primary' },
+];
+setTimeout(() => {
+  const grid = document.getElementById('collegeGrid');
+  grid.innerHTML = collegeData.map(c => `
+    <div class="reveal in rounded-2xl overflow-hidden glass lift">
+      <div class="h-36 bg-gradient-to-br ${c.img} flex items-center justify-center relative">
+        <i class="fa-solid fa-building-columns text-white/40 text-5xl"></i>
+        <span class="absolute top-3 right-3 bg-white/90 text-primary text-[10px] font-semibold px-2.5 py-1 rounded-full">${c.tag}</span>
+      </div>
+      <div class="p-5">
+        <h3 class="font-semibold mb-1">${c.name}</h3>
+        <div class="text-xs text-ink/50 dark:text-white/50 mb-3"><i class="fa-solid fa-location-dot mr-1"></i>${c.city}</div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="inline-flex items-center gap-1 font-semibold"><i class="fa-solid fa-star text-accent text-xs"></i>${c.rating}</span>
+          <span class="font-semibold text-primary dark:text-teal">${c.fees}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}, 900);
+
+/* ---------- Chart.js cutoff trend ---------- */
+const ctx = document.getElementById('cutoffChart');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: ['2022 R1','2022 R2','2023 R1','2023 R2','2024 R1','2024 R2','2025 R1','2025 R2'],
+    datasets: [{
+      label: 'Closing Percentile',
+      data: [91.2, 92.0, 92.8, 93.6, 94.5, 95.1, 95.8, 96.4],
+      borderColor: '#2F4F4F',
+      backgroundColor: 'rgba(95,158,160,0.15)',
+      borderWidth: 3,
+      pointBackgroundColor: '#F4B400',
+      pointBorderColor: '#2F4F4F',
+      pointRadius: 4,
+      tension: 0.4,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 88, grid: { color: 'rgba(0,0,0,0.05)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* ---------- Marquee testimonials ---------- */
+const testimonials = [
+  { name: 'Aditi P.', college: 'COEP, Pune', text: 'UniMatch predicted my seat almost exactly — saved me weeks of guesswork.', stars: 5 },
+  { name: 'Rohan K.', college: 'VJTI, Mumbai', text: 'The CAP guide finally made choice filling make sense.', stars: 5 },
+  { name: 'Sneha M.', college: 'PICT, Pune', text: 'Compared three colleges in minutes instead of digging through PDFs.', stars: 4 },
+  { name: 'Yash D.', college: 'Walchand, Sangli', text: 'Alerts meant I never missed a merit list update.', stars: 5 },
+  { name: 'Priya S.', college: 'ICT, Mumbai', text: 'Reviews from real students helped me pick the right hostel.', stars: 5 },
+];
+const track = document.getElementById('marqueeTrack');
+function starRow(n) { return Array.from({length:5}, (_,i) => `<i class="fa-solid fa-star text-xs ${i<n?'text-accent':'text-ink/15 dark:text-white/15'}"></i>`).join(''); }
+const cardsHtml = testimonials.map(t => `
+  <div class="glass rounded-2xl p-6 w-80 shrink-0 lift">
+    <div class="flex gap-1 mb-3">${starRow(t.stars)}</div>
+    <p class="text-sm text-ink/70 dark:text-white/70 mb-4">"${t.text}"</p>
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-teal flex items-center justify-center text-white text-xs font-semibold">${t.name[0]}</div>
+      <div><div class="font-semibold text-sm">${t.name}</div><div class="text-xs text-ink/50 dark:text-white/50">${t.college}</div></div>
+    </div>
+  </div>
+`).join('');
+track.innerHTML = cardsHtml + cardsHtml; // duplicate for seamless loop
+
+
+/* =====================================================================
+   PREMIUM MEMBERSHIP SYSTEM
+   -----------------------------------------------------------------
+   NOTE FOR PRODUCTION: this file has no server, so "the database" here
+   is the browser's localStorage. That is enough to survive page
+   refreshes and browser restarts on the SAME device/browser, but it is
+   NOT tamper-proof (DevTools can edit it) and does NOT sync across
+   devices. For real enforcement you need: a backend (Node/Express etc.),
+   a real database (Postgres/MySQL), bcrypt/argon2 password hashing,
+   signed sessions (JWT/cookies), and PhonePe's server-side Payment
+   Gateway API with webhook signature verification. Every place below
+   that should be swapped for a real API call is marked TODO(server).
+   ===================================================================== */
+
+// ---- Config -----------------------------------------------------------
+const FREE_PREDICTION_LIMIT = 4;
+const PREMIUM_PRICE = 29;
+const UPI_ID = "9021479270@y"; // TODO: replace with your real PhonePe/UPI ID
+const ADMIN_PASSWORD_HASH = "8b3ce0c3977ee6e8d53efeb1fb5b4f82bfb85e44b706c4eded197bd78875da67"; // sha256("admin@2026") — TODO(server): move admin auth server-side
+
+const LS_USERS = "unimatch_users_v1";
+const LS_PAYMENTS = "unimatch_payments_v1";
+const LS_SESSION = "unimatch_session_v1";
+
+// ---- Small utilities ----------------------------------------------------
+function escapeHTML(str) {
+  return String(str ?? "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+}
+function uid() { return 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function toast(message, type = "info") {
+  const stack = document.getElementById("toastStack");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  const icon = type === "success" ? "fa-circle-check" : type === "error" ? "fa-circle-exclamation" : "fa-circle-info";
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHTML(message)}</span>`;
+  stack.appendChild(el);
+  setTimeout(() => { el.style.transition = "opacity .3s ease, transform .3s ease"; el.style.opacity = "0"; el.style.transform = "translateX(30px)"; setTimeout(() => el.remove(), 300); }, 3800);
+}
+function openModal(id) { document.getElementById(id).classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); document.body.style.overflow = ""; }
+document.querySelectorAll(".modal-overlay").forEach(ov => {
+  ov.addEventListener("click", (e) => { if (e.target === ov) closeModal(ov.id); });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll(".modal-overlay.open").forEach(ov => closeModal(ov.id));
+});
+
+// ---- "Database" layer (localStorage) — swap for real API calls -------
+function getUsers() { try { return JSON.parse(localStorage.getItem(LS_USERS)) || {}; } catch { return {}; } }
+function saveUsers(users) { localStorage.setItem(LS_USERS, JSON.stringify(users)); }
+function getPayments() { try { return JSON.parse(localStorage.getItem(LS_PAYMENTS)) || []; } catch { return []; } }
+function savePayments(payments) { localStorage.setItem(LS_PAYMENTS, JSON.stringify(payments)); }
+function getSession() { try { return JSON.parse(localStorage.getItem(LS_SESSION)); } catch { return null; } }
+function setSession(userId) { localStorage.setItem(LS_SESSION, JSON.stringify({ userId, at: Date.now() })); }
+function clearSession() { localStorage.removeItem(LS_SESSION); }
+
+function normEmail(e) { return String(e || "").trim().toLowerCase(); }
+function normMobile(m) { return String(m || "").replace(/\D/g, ""); }
+
+function findUserByEmail(email) {
+  const users = getUsers();
+  return Object.values(users).find(u => u.email === normEmail(email)) || null;
+}
+function findUserByMobile(mobile) {
+  const users = getUsers();
+  return Object.values(users).find(u => u.mobile === normMobile(mobile)) || null;
+}
+function currentUser() {
+  const s = getSession();
+  if (!s) return null;
+  const users = getUsers();
+  return users[s.userId] || null;
+}
+function persistUser(user) {
+  const users = getUsers();
+  users[user.id] = user;
+  saveUsers(users);
+}
+
+// ---- Validation ---------------------------------------------------------
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MOBILE_RE = /^[6-9]\d{9}$/;
+function passwordStrongEnough(pw) { return pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw); }
+
+function setFieldError(form, field, message) {
+  const el = form.querySelector(`[data-error-for="${field}"]`);
+  const input = form.querySelector(`[name="${field}"]`);
+  if (el) { el.textContent = message || ""; el.style.display = message ? "block" : "none"; }
+  if (input) input.classList.toggle("input-invalid", !!message);
+}
+function clearFieldErrors(form) {
+  form.querySelectorAll(".field-error").forEach(el => { el.textContent = ""; el.style.display = "none"; });
+  form.querySelectorAll(".input-invalid").forEach(el => el.classList.remove("input-invalid"));
+}
+
+// ---- Registration ---------------------------------------------------------
+const registerForm = document.getElementById("registerForm");
+const registerModal = document.getElementById("registerModal");
+const loginModal = document.getElementById("loginModal");
+
+document.getElementById("switchToLogin").addEventListener("click", () => { closeModal("registerModal"); openModal("loginModal"); });
+document.getElementById("switchToRegister").addEventListener("click", () => { closeModal("loginModal"); openModal("registerModal"); });
+document.getElementById("closeRegister").addEventListener("click", () => closeModal("registerModal"));
+document.getElementById("closeLogin").addEventListener("click", () => closeModal("loginModal"));
+
+document.querySelectorAll("[data-toggle-pw]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const input = btn.previousElementSibling;
+    const isPw = input.type === "password";
+    input.type = isPw ? "text" : "password";
+    btn.querySelector("i").className = isPw ? "fa-solid fa-eye-slash text-sm" : "fa-solid fa-eye text-sm";
+  });
+});
+
+function openRegisterFlow() { openModal("registerModal"); }
+
+registerForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearFieldErrors(registerForm);
+  const fd = new FormData(registerForm);
+  const name = String(fd.get("name") || "").trim();
+  const email = normEmail(fd.get("email"));
+  const mobile = normMobile(fd.get("phone"));
+  const password = String(fd.get("password") || "");
+  const confirmPassword = String(fd.get("confirmPassword") || "");
+  const referral = String(fd.get("referral") || "").trim().toUpperCase();
+  const termsAccepted = fd.get("terms") === "on";
+
+  // ---- Input validation (XSS/format hardening happens on render via escapeHTML) ----
+  let valid = true;
+  if (name.length < 2) { setFieldError(registerForm, "name", "Please enter your full name."); valid = false; }
+  if (!EMAIL_RE.test(email)) { setFieldError(registerForm, "email", "Enter a valid email address."); valid = false; }
+  if (!MOBILE_RE.test(mobile)) { setFieldError(registerForm, "phone", "Enter a valid 10-digit Indian mobile number."); valid = false; }
+  if (!passwordStrongEnough(password)) { setFieldError(registerForm, "password", "Min 8 characters, with at least 1 letter & 1 number."); valid = false; }
+  if (password !== confirmPassword) { setFieldError(registerForm, "confirmPassword", "Passwords do not match."); valid = false; }
+  if (!termsAccepted) { setFieldError(registerForm, "terms", "You must accept the Terms & Conditions."); valid = false; }
+  if (!valid) return;
+
+  // ---- Duplicate-account prevention ----
+  if (findUserByEmail(email)) { setFieldError(registerForm, "email", "An account with this email already exists."); toast("Email already registered — try logging in.", "error"); return; }
+  if (findUserByMobile(mobile)) { setFieldError(registerForm, "phone", "An account with this mobile number already exists."); toast("Mobile number already registered.", "error"); return; }
+
+  const submitBtn = document.getElementById("registerSubmitBtn");
+  const label = document.getElementById("registerBtnLabel");
+  submitBtn.disabled = true;
+  label.innerHTML = `<span class="spinner"></span> Creating account...`;
+
+  try {
+    // Password hashing (client-side SHA-256 demo only).
+    // TODO(server): use bcrypt/argon2 with a per-user salt on a real backend — never trust client-side hashing alone.
+    const passwordHash = await sha256Hex(password + "::unimatch_salt_demo");
+
+    const user = {
+      id: uid(),
+      name, email, mobile, passwordHash, referral,
+      freeUsed: 0,
+      freeLimit: FREE_PREDICTION_LIMIT,
+      isPremium: false,
+      createdAt: new Date().toISOString(),
+    };
+    persistUser(user);
+    setSession(user.id);
+
+    // TODO(server): POST to /api/register here so the account also lives in a real database.
+    // fetch('/api/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, email, mobile}) }).catch(()=>{});
+
+    registerForm.reset();
+    closeModal("registerModal");
+    toast(`Welcome, ${name.split(" ")[0]}! You have ${FREE_PREDICTION_LIMIT} free predictions.`, "success");
+    renderAuthUI();
+  } finally {
+    submitBtn.disabled = false;
+    label.textContent = "Create Account & Get 4 Free Predictions";
+  }
+});
+
+// ---- Login ---------------------------------------------------------
+const loginForm = document.getElementById("loginForm");
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearFieldErrors(loginForm);
+  const fd = new FormData(loginForm);
+  const email = normEmail(fd.get("email"));
+  const password = String(fd.get("password") || "");
+
+  const user = findUserByEmail(email);
+  if (!user) { setFieldError(loginForm, "loginEmail", "No account found with this email."); return; }
+
+  const hash = await sha256Hex(password + "::unimatch_salt_demo");
+  if (hash !== user.passwordHash) { setFieldError(loginForm, "loginPassword", "Incorrect password."); return; }
+
+  setSession(user.id);
+  loginForm.reset();
+  closeModal("loginModal");
+  toast(`Welcome back, ${user.name.split(" ")[0]}!`, "success");
+  renderAuthUI();
+});
+
+function logout() {
+  clearSession();
+  toast("You've been logged out.", "info");
+  renderAuthUI();
+}
+
+// ---- Auth UI rendering ---------------------------------------------------------
+function renderAuthUI() {
+  const user = currentUser();
+  const desktop = document.getElementById("authArea");
+  const mobile = document.getElementById("mobileAuthArea");
+
+  if (!user) {
+    const html = `
+      <button type="button" data-action="login" class="text-sm font-semibold px-4 py-2.5 rounded-full hover:bg-mist dark:hover:bg-white/10 transition-colors">Log In</button>
+      <button type="button" data-action="register" class="ripple btn-accent text-primary text-sm font-semibold px-5 py-2.5 rounded-full relative overflow-hidden">Get Started</button>`;
+    desktop.innerHTML = html;
+    mobile.innerHTML = html;
+  } else {
+    const initial = escapeHTML(user.name.trim()[0]?.toUpperCase() || "U");
+    const badge = user.isPremium
+      ? `<span class="premium-badge text-[11px] px-2.5 py-1 rounded-full inline-flex items-center gap-1"><i class="fa-solid fa-crown"></i>Premium</span>`
+      : `<span class="trial-badge text-[11px] px-2.5 py-1 rounded-full inline-flex items-center gap-1 font-semibold"><i class="fa-solid fa-bolt"></i>${Math.max(0, user.freeLimit - user.freeUsed)} free left</span>`;
+    const html = `
+      <div class="hidden sm:flex items-center gap-2">${badge}</div>
+      <div class="flex items-center gap-2 pl-1">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-teal text-white flex items-center justify-center text-sm font-semibold">${initial}</div>
+        <span class="hidden md:inline text-sm font-medium max-w-[110px] truncate">${escapeHTML(user.name.split(" ")[0])}</span>
+      </div>
+      <button type="button" data-action="logout" class="text-xs font-semibold px-3.5 py-2 rounded-full border border-ink/15 dark:border-white/15 hover:bg-mist dark:hover:bg-white/5 transition-colors">Log Out</button>`;
+    desktop.innerHTML = html;
+    mobile.innerHTML = `<div class="flex items-center gap-2 mb-1">${badge}</div>` + html.replace('class="hidden sm:flex', 'class="hidden').replace('class="flex items-center gap-2 pl-1"', 'class="flex items-center gap-2 py-1"');
+  }
+
+  desktop.querySelectorAll("[data-action]").forEach(btn => btn.addEventListener("click", handleAuthAction));
+  mobile.querySelectorAll("[data-action]").forEach(btn => btn.addEventListener("click", handleAuthAction));
+
+  updateTrialBadge();
+}
+function handleAuthAction(e) {
+  const action = e.currentTarget.dataset.action;
+  if (action === "login") openModal("loginModal");
+  if (action === "register") openModal("registerModal");
+  if (action === "logout") logout();
+}
+
+function updateTrialBadge() {
+  const user = currentUser();
+  const badgeEl = document.getElementById("trialBadge");
+  const btn = document.getElementById("predictButton");
+  if (!user) {
+    badgeEl.classList.add("hidden");
+    btn.textContent = "Predict My College";
+    btn.disabled = false;
+    btn.classList.remove("opacity-60", "cursor-not-allowed");
+    return;
+  }
+  badgeEl.classList.remove("hidden");
+  if (user.isPremium) {
+    badgeEl.className = "text-xs font-semibold px-3 py-2 rounded-full premium-badge text-center mb-3 inline-flex items-center justify-center gap-1.5 w-full";
+    badgeEl.innerHTML = `<i class="fa-solid fa-crown"></i> Premium — Unlimited Predictions`;
+    btn.textContent = "Predict My College";
+    btn.disabled = false;
+    btn.classList.remove("opacity-60", "cursor-not-allowed");
+  } else {
+    const left = Math.max(0, user.freeLimit - user.freeUsed);
+    badgeEl.className = "text-xs font-semibold px-3 py-2 rounded-full trial-badge text-center mb-3 w-full";
+    badgeEl.textContent = left > 0 ? `${left} Free Prediction${left === 1 ? "" : "s"} Left` : "Free predictions used up";
+    if (left <= 0) {
+      btn.textContent = "Unlock Unlimited Predictions";
+      btn.disabled = false; // still clickable — opens the premium popup
+      btn.classList.remove("opacity-60", "cursor-not-allowed");
+    } else {
+      btn.textContent = "Predict My College";
+      btn.disabled = false;
+      btn.classList.remove("opacity-60", "cursor-not-allowed");
+    }
+  }
+}
+
+// ---- Predict button: the gated action -----------------------------------------
+document.getElementById("predictButton").addEventListener("click", () => {
+  const user = currentUser();
+  if (!user) {
+    toast("Create a free account to get your first prediction.", "info");
+    openRegisterFlow();
+    return;
+  }
+  if (user.isPremium) {
+    generateFullReport(user);
+    return;
+  }
+  if (user.freeUsed < user.freeLimit) {
+    user.freeUsed += 1;
+    persistUser(user);
+    updateTrialBadge();
+    generateFullReport(user);
+    if (user.freeLimit - user.freeUsed <= 0) {
+      setTimeout(() => toast("That was your last free prediction. Upgrade for unlimited access!", "info"), 600);
+    }
+  } else {
+    openModal("premiumModal");
+  }
+});
+
+function generateFullReport(user) {
+  const userPct = parseFloat(document.getElementById("percentile").value);
+  const category = document.getElementById("category").value;
+  const branch = document.getElementById("branch").value;
+
+  const ranked = baseColleges.map(c => {
+    const chance = computeChance(userPct, c.cutoff);
+    return { ...c, chance, cat: categoryFor(chance) };
+  }).sort((a, b) => b.chance - a.chance);
+
+  const top = ranked[0];
+  document.getElementById("reportSubtitle").textContent = `${userPct.toFixed(1)} percentile · ${category} · ${branch}`;
+  document.getElementById("reportBody").innerHTML = `
+    <div class="rounded-2xl bg-primary/5 dark:bg-white/5 p-4 flex items-start gap-3">
+      <i class="fa-solid fa-wand-magic-sparkles text-accent mt-0.5"></i>
+      <p class="text-sm"><span class="font-semibold">AI Recommendation:</span> Based on your profile, <span class="font-semibold text-primary dark:text-teal">${escapeHTML(top.name)}</span> is your strongest match at a <span class="font-semibold">${top.chance}%</span> estimated chance for ${escapeHTML(branch)}.</p>
+    </div>
+    <div class="space-y-3">
+      ${ranked.map(c => `
+        <div class="rounded-xl border border-ink/10 dark:border-white/10 p-4">
+          <div class="flex items-center justify-between mb-2 gap-3">
+            <div class="min-w-0">
+              <p class="font-semibold text-sm truncate">${escapeHTML(c.name)}</p>
+              <p class="text-xs text-ink/50 dark:text-white/50">${escapeHTML(c.city)} &middot; ${escapeHTML(c.fees)} &middot; 2025 cutoff ${c.cutoff}%ile</p>
+            </div>
+            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${c.cat.cls} shrink-0">${c.cat.label}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-mist dark:bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full" style="width:${c.chance}%; background:${c.cat.ring};"></div>
+          </div>
+          <p class="text-xs text-ink/50 dark:text-white/50 mt-1.5">${c.chance}% admission chance</p>
+        </div>
+      `).join("")}
+    </div>
+    <p class="text-[11px] text-ink/40 dark:text-white/40 text-center pt-2">Full CAP cutoff analysis across 10 years of rounds is available with UniMatch Premium.</p>
+  `;
+  openModal("reportModal");
+}
+document.getElementById("closeReport").addEventListener("click", () => closeModal("reportModal"));
+
+// ---- Premium popup -----------------------------------------------------
+document.getElementById("closePremium").addEventListener("click", () => closeModal("premiumModal"));
+document.getElementById("maybeLaterBtn").addEventListener("click", () => closeModal("premiumModal"));
+document.getElementById("payNowBtn").addEventListener("click", () => {
+  closeModal("premiumModal");
+  openPaymentModal();
+});
+
+// ---- PhonePe payment (simplified — no verification step) -----------------------------------------------------
+let qrRendered = false;
+function openPaymentModal() {
+  const user = currentUser();
+  if (!user) { openRegisterFlow(); return; }
+
+  document.getElementById("upiIdText").textContent = UPI_ID;
+
+  if (!qrRendered) {
+    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("UniMatch")}&am=${PREMIUM_PRICE}&cu=INR&tn=${encodeURIComponent("UniMatch Premium Membership")}`;
+    new QRCode(document.getElementById("qrCodeBox"), { text: upiLink, width: 168, height: 168, colorDark: "#2F4F4F", colorLight: "#ffffff" });
+    qrRendered = true;
+  }
+
+  openModal("paymentModal");
+}
+document.getElementById("closePayment").addEventListener("click", () => closeModal("paymentModal"));
+document.getElementById("paymentCancelBtn").addEventListener("click", () => closeModal("paymentModal"));
+
+document.getElementById("copyUpiBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(UPI_ID);
+    toast("UPI ID copied to clipboard.", "success");
+  } catch {
+    toast("Could not copy — please copy manually.", "error");
+  }
+});
+
+document.getElementById("paymentDoneBtn").addEventListener("click", () => {
+  const user = currentUser();
+  if (!user) return;
+
+  const btn = document.getElementById("paymentDoneBtn");
+  const label = document.getElementById("paymentDoneLabel");
+  btn.disabled = true;
+  label.innerHTML = `<span class="spinner"></span> Activating...`;
+
+  setTimeout(() => {
+    // Log the payment for admin records, marked approved immediately — no manual verification step.
+    const payments = getPayments();
+    payments.push({
+      id: uid(),
+      userId: user.id,
+      userName: user.name,
+      userEmail: user.email,
+      amount: PREMIUM_PRICE,
+      method: "PhonePe UPI",
+      status: "approved",
+      submittedAt: new Date().toISOString(),
+      resolvedAt: new Date().toISOString(),
+    });
+    savePayments(payments);
+
+    // Activate Premium immediately
+    const users = getUsers();
+    const u = users[user.id];
+    if (u) { u.isPremium = true; saveUsers(users); }
+
+    closeModal("paymentModal");
+    toast("Payment confirmed! Premium activated.", "success");
+    btn.disabled = false;
+    label.textContent = "Okay";
+    renderAuthUI();
+  }, 900);
+});
+
+// ---- Admin dashboard -----------------------------------------------------
+const ADMIN_SESSION_KEY = "unimatch_admin_session";
+document.getElementById("openAdmin").addEventListener("click", () => {
+  if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "true") {
+    showAdminDashboard();
+  } else {
+    openModal("adminLoginModal");
+  }
+});
+document.getElementById("closeAdminLogin").addEventListener("click", () => closeModal("adminLoginModal"));
+
+document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  clearFieldErrors(form);
+  const pw = form.adminPassword.value;
+  const hash = await sha256Hex(pw);
+  if (hash !== ADMIN_PASSWORD_HASH) {
+    setFieldError(form, "adminPassword", "Incorrect admin password.");
+    return;
+  }
+  sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+  form.reset();
+  closeModal("adminLoginModal");
+  showAdminDashboard();
+});
+
+function showAdminDashboard() {
+  document.getElementById("adminDashboard").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  renderAdminDashboard();
+}
+document.getElementById("closeAdmin").addEventListener("click", () => {
+  document.getElementById("adminDashboard").classList.add("hidden");
+  document.body.style.overflow = "";
+});
+
+let usageChartInstance = null;
+function renderAdminDashboard(searchTerm = "") {
+  const users = Object.values(getUsers()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const payments = getPayments().sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+
+  // Stats
+  const premiumCount = users.filter(u => u.isPremium).length;
+  const pendingCount = payments.filter(p => p.status === "pending").length;
+  const totalPredictions = users.reduce((sum, u) => sum + u.freeUsed, 0);
+  const stats = [
+    { label: "Total Users", value: users.length, icon: "fa-users", color: "from-primary to-teal" },
+    { label: "Premium Members", value: premiumCount, icon: "fa-crown", color: "from-accent to-primary" },
+    { label: "Pending Payments", value: pendingCount, icon: "fa-clock", color: "from-teal to-accent" },
+    { label: "Predictions Used", value: totalPredictions, icon: "fa-chart-line", color: "from-primary to-[#1c3535]" },
+  ];
+  document.getElementById("adminStats").innerHTML = stats.map(s => `
+    <div class="glass rounded-2xl p-5 flex items-center gap-4">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center shrink-0"><i class="fa-solid ${s.icon} text-white"></i></div>
+      <div><p class="text-2xl font-display font-semibold leading-none">${s.value}</p><p class="text-xs text-ink/50 dark:text-white/50 mt-1">${s.label}</p></div>
+    </div>`).join("");
+
+  // Usage chart: predictions used distribution
+  const buckets = [0, 0, 0, 0, 0]; // 0,1,2,3,4 used
+  users.forEach(u => { buckets[Math.min(u.freeUsed, 4)]++; });
+  const ctx = document.getElementById("usageChart");
+  if (usageChartInstance) usageChartInstance.destroy();
+  usageChartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["0 used", "1 used", "2 used", "3 used", "4 used (limit)"],
+      datasets: [{ label: "Users", data: buckets, backgroundColor: "#5F9EA0", borderRadius: 6 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+
+  // Users table
+  const term = searchTerm.trim().toLowerCase();
+  const filtered = term ? users.filter(u =>
+    u.name.toLowerCase().includes(term) || u.email.toLowerCase().includes(term) || u.mobile.includes(term)
+  ) : users;
+
+  document.getElementById("usersTableBody").innerHTML = filtered.map(u => `
+    <tr>
+      <td class="font-medium">${escapeHTML(u.name)}</td>
+      <td class="text-ink/60 dark:text-white/60">${escapeHTML(u.email)}</td>
+      <td class="text-ink/60 dark:text-white/60">${escapeHTML(u.mobile)}</td>
+      <td>${u.freeUsed} / ${u.freeLimit}</td>
+      <td>${u.isPremium ? `<span class="status-chip status-approved"><i class="fa-solid fa-crown mr-1"></i>Premium</span>` : `<span class="status-chip status-pending">Free</span>`}</td>
+      <td class="text-ink/50 dark:text-white/50">${formatDate(u.createdAt)}</td>
+      <td>
+        ${u.isPremium
+          ? `<button data-revoke="${u.id}" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-ink/15 dark:border-white/15 hover:bg-mist dark:hover:bg-white/10">Revoke</button>`
+          : `<button data-upgrade="${u.id}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-primary text-white hover:bg-primary/90">Upgrade</button>`}
+      </td>
+    </tr>`).join("");
+  document.getElementById("noUsersMsg").classList.toggle("hidden", filtered.length > 0);
+
+  // Payments table
+  document.getElementById("paymentsTableBody").innerHTML = payments.map(p => `
+    <tr>
+      <td><p class="font-medium">${escapeHTML(p.userName)}</p><p class="text-xs text-ink/40">${escapeHTML(p.userEmail)}</p></td>
+      <td class="font-semibold">₹${p.amount}</td>
+      <td>${escapeHTML(p.method)}</td>
+      <td class="text-ink/50 dark:text-white/50">${formatDate(p.submittedAt)}</td>
+      <td><span class="status-chip status-${p.status}">${p.status}</span></td>
+      <td>
+        ${p.status === "pending" ? `
+          <button data-approve="${p.id}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#15803D] text-white hover:opacity-90 mr-1.5">Approve</button>
+          <button data-reject="${p.id}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#C2410C] text-white hover:opacity-90">Reject</button>
+        ` : `<span class="text-xs text-ink/30">—</span>`}
+      </td>
+    </tr>`).join("");
+  document.getElementById("noPaymentsMsg").classList.toggle("hidden", payments.length > 0);
+
+  // Wire actions
+  document.querySelectorAll("[data-upgrade]").forEach(btn => btn.addEventListener("click", () => {
+    const users2 = getUsers();
+    const u = users2[btn.dataset.upgrade];
+    if (u) { u.isPremium = true; saveUsers(users2); toast(`${u.name} upgraded to Premium.`, "success"); renderAdminDashboard(document.getElementById("userSearchInput").value); renderAuthUI(); }
+  }));
+  document.querySelectorAll("[data-revoke]").forEach(btn => btn.addEventListener("click", () => {
+    const users2 = getUsers();
+    const u = users2[btn.dataset.revoke];
+    if (u) { u.isPremium = false; saveUsers(users2); toast(`${u.name}'s Premium access removed.`, "info"); renderAdminDashboard(document.getElementById("userSearchInput").value); renderAuthUI(); }
+  }));
+  document.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", () => {
+    const pays = getPayments();
+    const pay = pays.find(p => p.id === btn.dataset.approve);
+    if (!pay || pay.status !== "pending") return; // ---- prevent duplicate/approving twice ----
+    pay.status = "approved";
+    pay.resolvedAt = new Date().toISOString();
+    savePayments(pays);
+    const users2 = getUsers();
+    const u = users2[pay.userId];
+    if (u) { u.isPremium = true; saveUsers(users2); }
+    toast(`Payment approved — ${pay.userName} is now Premium.`, "success");
+    renderAdminDashboard(document.getElementById("userSearchInput").value);
+    renderAuthUI();
+  }));
+  document.querySelectorAll("[data-reject]").forEach(btn => btn.addEventListener("click", () => {
+    const pays = getPayments();
+    const pay = pays.find(p => p.id === btn.dataset.reject);
+    if (!pay || pay.status !== "pending") return;
+    pay.status = "rejected";
+    pay.resolvedAt = new Date().toISOString();
+    savePayments(pays);
+    toast(`Payment from ${pay.userName} rejected.`, "info");
+    renderAdminDashboard(document.getElementById("userSearchInput").value);
+  }));
+}
+
+document.getElementById("userSearchInput").addEventListener("input", (e) => renderAdminDashboard(e.target.value));
+
+document.getElementById("exportUsersBtn").addEventListener("click", () => {
+  const users = Object.values(getUsers());
+  const headers = ["Name", "Email", "Mobile", "Referral", "Free Used", "Free Limit", "Premium", "Registered"];
+  const rows = users.map(u => [u.name, u.email, u.mobile, u.referral || "", u.freeUsed, u.freeLimit, u.isPremium ? "Yes" : "No", formatDate(u.createdAt)]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `unimatch-users-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast("Users exported to CSV.", "success");
+});
+
+// ---- Init -----------------------------------------------------
+renderAuthUI();
+
+</script>
+</body>
+</html>
